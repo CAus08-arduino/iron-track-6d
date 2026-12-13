@@ -1,0 +1,187 @@
+import confetti from 'canvas-confetti'
+
+export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3)
+
+/** Interpreta el objetivo de repeticiones de un ejercicio */
+export function parseTarget(reps = '') {
+  const s = String(reps).trim().toLowerCase()
+  if (/fallo/.test(s)) return { mode: 'fail' }
+  if (/seg|s$/.test(s) && /^\d+/.test(s)) return { mode: 'time', min: parseInt(s, 10), max: parseInt(s, 10) }
+  const r = s.match(/^(\d+)\s*[-–]\s*(\d+)$/)
+  if (r) return { mode: 'reps', min: +r[1], max: +r[2] }
+  if (/^\d+$/.test(s)) return { mode: 'reps', min: +s, max: +s }
+  return { mode: 'free' }
+}
+
+/** Serie de trabajo completada (el calentamiento no cuenta para volumen, récords ni progresión) */
+export const isWork = (s) => s.done && s.tech !== 'Calentamiento'
+
+export const num = (v) => {
+  const n = parseFloat(String(v).replace(',', '.'))
+  return Number.isFinite(n) ? n : 0
+}
+
+export const fmtKg = (n) => (Math.round(n * 100) / 100).toString()
+
+/** "20 kg x 9, 9, 8, 8" o "20x9, 22.5x8" si cambian los pesos */
+export function formatPrev(sets, mode) {
+  const s = sets.filter(isWork)
+  if (!s.length) return null
+  const unit = mode === 'time' ? 's' : ''
+  const kgs = [...new Set(s.map((x) => num(x.kg)))]
+  if (kgs.length === 1) {
+    const k = kgs[0]
+    return `${k ? fmtKg(k) + ' kg x ' : ''}${s.map((x) => num(x.reps) + unit).join(', ')}`
+  }
+  return s.map((x) => `${fmtKg(num(x.kg))}x${num(x.reps)}${unit}`).join(', ')
+}
+
+/** Doble progresión: ¿se alcanzó el máximo del rango en todas las series? */
+export function shouldProgress(ex, prevSets) {
+  const t = parseTarget(ex.reps)
+  if (t.mode !== 'reps' || !prevSets) return false
+  const done = prevSets.filter(isWork)
+  if (done.length < ex.sets) return false
+  return done.slice(0, ex.sets).every((s) => num(s.reps) >= t.max && num(s.kg) > 0)
+}
+
+export const emptySet = () => ({ kg: '', reps: '', tech: 'Normal', done: false })
+
+export function fillSets(sets = [], count) {
+  const out = sets.slice(0, Math.max(count, sets.length))
+  while (out.length < count) out.push(emptySet())
+  return out
+}
+
+/** Lunes de la semana de una fecha, en formato YYYY-MM-DD local */
+export function weekStart(d) {
+  const x = new Date(d)
+  x.setHours(0, 0, 0, 0)
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7))
+  return dkey(x)
+}
+export function dkey(d) {
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+export const fmtDate = (iso) =>
+  new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+
+export function sessionVolume(session) {
+  let v = 0
+  for (const sets of Object.values(session.entries))
+    for (const s of sets) if (isWork(s)) v += num(s.kg) * num(s.reps)
+  return v
+}
+
+// ---- Audio / vibración ----
+let ctx
+export function unlockAudio() {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)()
+    if (ctx.state === 'suspended') ctx.resume()
+  } catch { /* sin audio */ }
+}
+export function beep(times = 3) {
+  try {
+    unlockAudio()
+    for (let i = 0; i < times; i++) {
+      const o = ctx.createOscillator(), g = ctx.createGain()
+      o.type = 'sine'; o.frequency.value = 880
+      const t = ctx.currentTime + i * 0.25
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18)
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.2)
+    }
+  } catch { /* sin audio */ }
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300])
+}
+
+// ---- Rangos ----
+export const RANKS = [
+  { name: 'Novato de Hierro', min: 0 },
+  { name: 'Aprendiz de Acero', min: 6 },
+  { name: 'Atleta Constante', min: 16 },
+  { name: 'Titán en Casa', min: 31 },
+  { name: 'Bestia de Hipertrofia', min: 51 },
+  { name: 'Élite Definido', min: 81 },
+  { name: 'Leyenda IronTrack', min: 121 },
+]
+
+export function rankRange(i) {
+  const next = RANKS[i + 1]
+  return next ? `${RANKS[i].min} - ${next.min - 1}` : `+${RANKS[i].min - 1}`
+}
+
+/** Rango según entrenamientos completados */
+export function computeRank(workouts) {
+  let i = 0
+  while (i + 1 < RANKS.length && workouts >= RANKS[i + 1].min) i++
+  const cur = RANKS[i], next = RANKS[i + 1]
+  return {
+    index: i, level: i + 1, name: cur.name, workouts, max: !next,
+    toNext: next ? next.min - workouts : 0, nextName: next?.name,
+    pct: next ? ((workouts - cur.min) / (next.min - cur.min)) * 100 : 100,
+  }
+}
+
+export function totalSets(sessions) {
+  let n = 0
+  for (const s of sessions) for (const sets of Object.values(s.entries)) n += sets.filter(isWork).length
+  return n
+}
+
+/** Récords de sobrecarga progresiva: veces que se superó el peso máximo previo de un ejercicio */
+export function countPRs(sessions) {
+  const best = {}
+  let prs = 0
+  for (const s of sessions) {
+    for (const [id, sets] of Object.entries(s.entries)) {
+      const m = Math.max(0, ...sets.filter(isWork).map((x) => num(x.kg)))
+      if (m <= 0) continue
+      if (best[id] && m > best[id]) prs++
+      best[id] = Math.max(best[id] || 0, m)
+    }
+  }
+  return prs
+}
+
+/** Datos semanales: racha, días completados esta semana y semanas perfectas */
+export function weekInfo(sessions, routine, weekMin) {
+  const ids = new Set(routine.map((d) => d.id))
+  const need = routine.length
+  const byWeek = {}
+  for (const s of sessions) {
+    const k = weekStart(s.date)
+    const w = (byWeek[k] ||= { count: 0, days: new Set() })
+    w.count++
+    if (ids.has(s.dayId)) w.days.add(s.dayId)
+  }
+  const thisKey = weekStart(new Date())
+  const ok = (k) => (byWeek[k]?.count || 0) >= weekMin
+  const d = new Date(thisKey + 'T00:00:00')
+  if (!ok(dkey(d))) d.setDate(d.getDate() - 7) // la semana en curso todavía puede completarse
+  let streak = 0
+  while (ok(dkey(d))) { streak++; d.setDate(d.getDate() - 7) }
+  const cur = byWeek[thisKey]
+  return {
+    streak, thisKey,
+    thisCount: cur?.count || 0,
+    thisDays: cur ? [...cur.days] : [],
+    perfectNow: !!cur && need > 0 && cur.days.size >= need,
+    perfectWeeks: Object.values(byWeek).filter((w) => need > 0 && w.days.size >= need).length,
+  }
+}
+
+export const buzz = (ms = 15) => { try { navigator.vibrate?.(ms) } catch { /* sin vibración */ } }
+
+export function celebrate(small = false) {
+  const o = { colors: ['#22c55e', '#f97316', '#fafafa', '#facc15'], disableForReducedMotion: true, zIndex: 200 }
+  if (small) return confetti({ ...o, particleCount: 50, spread: 60, origin: { y: 0.7 } })
+  confetti({ ...o, particleCount: 100, spread: 85, origin: { y: 0.6 } })
+  setTimeout(() => {
+    confetti({ ...o, particleCount: 55, angle: 60, spread: 60, origin: { x: 0, y: 0.7 } })
+    confetti({ ...o, particleCount: 55, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } })
+  }, 250)
+}
