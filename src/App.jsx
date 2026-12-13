@@ -59,6 +59,9 @@ export default function App() {
     setTimer({ id: Date.now(), end: Date.now() + secs * 1000, total: secs * 1000 })
   }, [])
 
+  const [update, setUpdate] = useState(false)
+  useEffect(() => { const f = () => setUpdate(true); window.addEventListener('app-update', f); return () => window.removeEventListener('app-update', f) }, [])
+
   const needBackup = state.sessions.length > 0
     && (!settings.lastBackup || Date.now() - new Date(settings.lastBackup).getTime() > 7 * DAY)
     && (!settings.backupSnooze || Date.now() - new Date(settings.backupSnooze).getTime() > 3 * DAY)
@@ -66,6 +69,14 @@ export default function App() {
   return (
     <div className="mx-auto min-h-full max-w-xl bg-bg">
       <main className="px-4 pb-[calc(9rem+env(safe-area-inset-bottom))]">
+        {update && (
+          <div className="safe-t pt-3">
+            <div className="flex items-center gap-3 rounded-2xl border border-neon/40 bg-neon/10 p-3">
+              <div className="min-w-0 flex-1 text-sm"><b className="text-neon">Nueva versión disponible</b><div className="text-zinc-400">Toca para actualizar (tus datos se conservan).</div></div>
+              <button onClick={() => location.reload()} className="h-10 shrink-0 rounded-lg bg-neon px-3 text-sm font-black text-black">Actualizar</button>
+            </div>
+          </div>
+        )}
         {needBackup && tab !== 'settings' && (
           <div className="safe-t pt-3">
             <div className="flex items-center gap-3 rounded-2xl border border-fire/40 bg-fire/10 p-3">

@@ -1,4 +1,4 @@
-const CACHE = 'irontrack-6d-v2'
+const CACHE = 'irontrack-6d-v3'
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png']
 
 self.addEventListener('install', (e) => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   // Navegación: red primero, caché como respaldo offline
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
     )

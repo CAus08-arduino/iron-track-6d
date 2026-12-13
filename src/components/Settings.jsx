@@ -160,7 +160,9 @@ export default function Settings({ state, setState }) {
         <button onClick={async () => { if (await askConfirm('¿Borrar TODO el historial y ajustes? No se puede deshacer. Exporta antes un respaldo.', { confirmText: 'Borrar todo', danger: true })) setState(defaultState()) }}
           className={`${btn} bg-red-950 text-red-400`}><Trash2 /> Borrar todos los datos</button>
       </section>
-      <p className="pb-4 text-center text-xs text-zinc-600">IronTrack 6D · v1.0</p>
+      <p className="pb-4 text-center text-xs text-zinc-600">IronTrack 6D · versión {typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__}</p>
+      <button onClick={async () => { try { const rs = await navigator.serviceWorker?.getRegistrations(); await Promise.all((rs || []).map((r) => r.unregister())); for (const k of await caches.keys()) await caches.delete(k) } catch { /* nada */ } location.reload() }}
+        className="mx-auto mb-6 block h-10 rounded-lg bg-card2 px-4 text-sm font-bold text-zinc-300">Forzar actualización (borra la caché, no tus datos)</button>
     </div>
   )
 }
