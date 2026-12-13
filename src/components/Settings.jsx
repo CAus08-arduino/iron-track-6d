@@ -5,6 +5,7 @@ import { BAR_OPTIONS } from '../data'
 import { defaultState, validateBackup } from '../store'
 import { dkey, fmtDate } from '../utils'
 import { cn } from '../ui'
+import { testVoice } from '../coach'
 
 function Toggle({ on, onChange, label, hint }) {
   return (
@@ -22,6 +23,7 @@ const btn = 'flex h-14 w-full items-center justify-center gap-2 rounded-xl font-
 export default function Settings({ state, setState }) {
   const file = useRef()
   const [msg, setMsg] = useState('')
+  const [voiceMsg, setVoiceMsg] = useState('')
   const [paste, setPaste] = useState('')
   const [persisted, setPersisted] = useState(null)
   useEffect(() => { navigator.storage?.persisted?.().then(setPersisted).catch(() => {}) }, [])
@@ -107,6 +109,13 @@ export default function Settings({ state, setState }) {
           hint={wakeOk ? 'Evita que el móvil se bloquee entre series.' : 'Tu navegador no lo permite.'} />
         {notifOk && <Toggle on={state.settings.notifyRest} onChange={toggleNotify} label="Aviso al terminar el descanso"
           hint="Notificación si la app está en segundo plano. Funciona mejor con la app instalada." />}
+        <Toggle on={state.settings.voice !== false} onChange={(v) => set({ voice: v })} label="Voz del coach"
+          hint="Frases motivadoras durante las series." />
+        <div className="rounded-xl bg-bg p-3">
+          <button onClick={async () => { setVoiceMsg('Probando…'); const r = await testVoice(); setVoiceMsg((r.ok ? '✅ ' : '⚠️ ') + r.msg) }}
+            className="h-11 w-full rounded-lg bg-neon/15 text-sm font-black text-neon active:scale-[.98]">Probar voz del coach</button>
+          {voiceMsg && <p className="mt-2 text-xs text-zinc-300">{voiceMsg}</p>}
+        </div>
         <div className="flex items-center gap-3 rounded-xl bg-bg p-3">
           <div className="min-w-0 flex-1"><div className="text-sm font-bold">Protección de datos</div>
             <div className="text-xs text-zinc-500">{persisted ? 'Almacenamiento persistente activo.' : 'El navegador podría borrar los datos si le falta espacio.'}</div></div>

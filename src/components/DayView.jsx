@@ -11,7 +11,7 @@ import SessionSummary from './SessionSummary'
 import BodyMap from './BodyMap'
 import { dayStates } from './MusclesTab'
 import { askConfirm, notify } from '../dialog'
-import { isSpeaking, nextDuring, nextFinish, nextStart, primeSpeech, speak, stopSpeak, voiceSupported } from '../coach'
+import { isSpeaking, nextDuring, nextFinish, nextStart, primeSpeech, speak, stopSpeak, testVoice, voiceSupported } from '../coach'
 import { Button, Card, Sheet, cn } from '../ui'
 import { MUSCLES, dayMuscles, exerciseRecord } from '../muscles'
 import { buzz, celebrate, computeRank, tone, emptySet, estimateKcal, fillSets, fmtDuration, fmtKg, isWork, num, parseTarget, prCheck, sessionVolume, uid, unlockAudio, weekInfo, weekStart } from '../utils'
@@ -44,7 +44,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
 
   const startSet = (ex, i) => {
     clearLive(); stopTimer?.()
-    unlockAudio(); primeSpeech(); buzz(20)
+    unlockAudio(); primeSpeech(voiceRef.current ? '¡Preparado!' : ''); buzz(20)
     setLive({ exId: ex.id, i, phase: 'count', n: 3 })
     tone(660)
     later(() => { setLive((l) => l && { ...l, n: 2 }); tone(660) }, 1000)
@@ -232,7 +232,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
         </div>
         <motion.button whileTap={{ scale: 0.9 }} disabled={!voiceSupported()} aria-pressed={voiceOn}
           aria-label={voiceOn ? 'Silenciar voz del coach' : 'Activar voz del coach'}
-          onClick={() => { const v = !voiceOn; setState((s) => ({ ...s, settings: { ...s.settings, voice: v } })); if (v) { primeSpeech(); speak('Coach activado') } else stopSpeak() }}
+          onClick={() => { const v = !voiceOn; setState((s) => ({ ...s, settings: { ...s.settings, voice: v } })); if (v) testVoice().then((r) => { if (!r.ok) notify(r.msg) }); else stopSpeak() }}
           className={cn('grid h-14 w-14 shrink-0 place-items-center rounded-xl border-2 disabled:opacity-40', voiceOn ? 'border-neon bg-neon/15 text-neon' : 'border-line bg-card text-zinc-500')}>
           {voiceOn ? <Volume2 size={26} /> : <VolumeX size={26} />}
         </motion.button>

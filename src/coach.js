@@ -52,27 +52,56 @@ export function mixWithOthers() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch { /* no soportado */ }
 }
 
-/** Llamar dentro de un toque: desbloquea la voz en móviles */
-export function primeSpeech() {
+export const status = { started: 0, error: '' }
+
+/** Llamar dentro de un toque: dice algo de verdad para desbloquear la voz en móviles */
+export function primeSpeech(text = '') {
   if (!ok()) return
   mixWithOthers()
-  try {
-    const u = new SpeechSynthesisUtterance(' ')
-    u.volume = 0
-    speechSynthesis.speak(u)
-  } catch { /* sin voz */ }
+  if (text) speak(text)
 }
 
 export function speak(text) {
   if (!ok() || !text) return
   try {
-    speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    if (!voice) pickVoice()
-    if (voice) { u.voice = voice; u.lang = voice.lang } else u.lang = 'es-MX'
-    u.rate = 1.08; u.pitch = 1.12; u.volume = 1
-    speechSynthesis.speak(u)
+    const go = () => {
+      const u = new SpeechSynthesisUtterance(text)
+      if (!voice) pickVoice()
+      if (voice) { u.voice = voice; u.lang = voice.lang } else u.lang = 'es-MX'
+      u.rate = 1.08; u.pitch = 1.12; u.volume = 1
+      u.onstart = () => { status.started = Date.now(); status.error = '' }
+      u.onerror = (e) => { if (e.error !== 'canceled' && e.error !== 'interrupted') status.error = e.error || 'error' }
+      speechSynthesis.speak(u)
+    }
+    if (speechSynthesis.paused) speechSynthesis.resume()
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      speechSynthesis.cancel()
+      setTimeout(go, 80) // Chrome Android pierde la frase si se habla justo tras cancel()
+    } else go()
   } catch { /* sin voz */ }
+}
+
+/** Prueba la voz y devuelve un diagnóstico legible */
+export function testVoice() {
+  return new Promise((resolve) => {
+    if (!ok()) return resolve({ ok: false, msg: 'Este navegador no tiene voz (Web Speech). Prueba con Chrome.' })
+    pickVoice()
+    const before = status.started
+    status.error = ''
+    speak('¡Coach activado! Vamos a entrenar.')
+    setTimeout(() => {
+      const n = speechSynthesis.getVoices().length
+      if (status.started > before) resolve({ ok: true, msg: `Voz: ${voice ? `${voice.name} (${voice.lang})` : 'predeterminada'}` })
+      else resolve({
+        ok: false,
+        msg: status.error
+          ? `La voz falló (${status.error}).`
+          : n === 0
+            ? 'Tu móvil no tiene ninguna voz de texto a voz instalada. Ve a Ajustes de Android → Texto a voz y descarga español.'
+            : 'El navegador no reprodujo la voz. Sube el volumen multimedia, revisa que no esté en silencio y vuelve a probar.',
+      })
+    }, 1800)
+  })
 }
 export const stopSpeak = () => { if (ok()) try { speechSynthesis.cancel() } catch { /* nada */ } }
 export const isSpeaking = () => ok() && speechSynthesis.speaking
