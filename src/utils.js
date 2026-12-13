@@ -227,3 +227,16 @@ export function bestRecords(sessions) {
   }
   return out
 }
+
+/** Pitido suave (Web Audio). No usa elementos <audio>, así que no pausa tu música. */
+export function tone(freq = 660, dur = 0.16, vol = 0.18) {
+  try {
+    unlockAudio()
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime
+    o.type = 'sine'; o.frequency.value = freq
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02)
+  } catch { /* sin audio */ }
+}

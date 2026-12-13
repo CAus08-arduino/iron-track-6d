@@ -69,6 +69,7 @@ export const DEFAULT_SETTINGS = {
   weekMin: 4,
   keepAwake: true,
   notifyRest: false,
+  voice: true,
   lastBackup: null,
   backupSnooze: null,
   deloadDismiss: null,

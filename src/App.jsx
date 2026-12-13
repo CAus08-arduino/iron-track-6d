@@ -76,7 +76,7 @@ export default function App() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
             {tab === 'train' && (
-              <DayView state={state} setState={setState} dayId={dayId} setDayId={setDayId} startTimer={startTimer}
+              <DayView state={state} setState={setState} dayId={dayId} setDayId={setDayId} startTimer={startTimer} stopTimer={() => setTimer(null)}
                 onCelebrate={setCel} onToast={setToast} onOpenMap={(id) => { setMapDay(id); setTab('muscles') }} />
             )}
             {tab === 'muscles' && <MusclesTab state={state} mapDay={mapDay} setMapDay={setMapDay} />}
@@ -93,7 +93,7 @@ export default function App() {
       <DialogHost />
       <Toast msg={toast} onClose={() => setToast(null)} />
       <Celebration info={cel} onClose={() => setCel(null)} />
-      <RestTimer timer={timer} setTimer={setTimer} notify={settings.notifyRest} />
+      <RestTimer timer={timer} setTimer={setTimer} notify={settings.notifyRest} voice={settings.voice !== false} />
 
       <nav className="safe-b fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto grid h-[4.5rem] max-w-xl grid-cols-4">

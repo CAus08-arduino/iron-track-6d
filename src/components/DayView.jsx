@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCheck, ChevronRight, Pencil, Plus, Radio, Snowflake } from 'lucide-react'
+import { CheckCheck, ChevronRight, Pencil, Plus, Radio, Snowflake, Volume2, VolumeX } from 'lucide-react'
 import ExerciseCard from './ExerciseCard'
 import ExerciseEditor from './ExerciseEditor'
 import BarBuilder from './BarBuilder'
@@ -11,9 +11,10 @@ import SessionSummary from './SessionSummary'
 import BodyMap from './BodyMap'
 import { dayStates } from './MusclesTab'
 import { askConfirm, notify } from '../dialog'
+import { isSpeaking, nextDuring, nextFinish, nextStart, primeSpeech, speak, stopSpeak, voiceSupported } from '../coach'
 import { Button, Card, Sheet, cn } from '../ui'
 import { MUSCLES, dayMuscles, exerciseRecord } from '../muscles'
-import { buzz, celebrate, computeRank, emptySet, estimateKcal, fillSets, fmtDuration, fmtKg, isWork, num, parseTarget, prCheck, sessionVolume, uid, unlockAudio, weekInfo, weekStart } from '../utils'
+import { buzz, celebrate, computeRank, tone, emptySet, estimateKcal, fillSets, fmtDuration, fmtKg, isWork, num, parseTarget, prCheck, sessionVolume, uid, unlockAudio, weekInfo, weekStart } from '../utils'
 
 const variants = {
   enter: (d) => ({ opacity: 0, x: d * 36 }),
@@ -21,7 +22,7 @@ const variants = {
   exit: (d) => ({ opacity: 0, x: d * -36 }),
 }
 
-export default function DayView({ state, setState, dayId, setDayId, startTimer, onCelebrate, onOpenMap, onToast }) {
+export default function DayView({ state, setState, dayId, setDayId, startTimer, stopTimer, onCelebrate, onOpenMap, onToast }) {
   const { routine, sessions, drafts, settings, achievements = [] } = state
   const idx = Math.max(0, routine.findIndex((d) => d.id === dayId))
   const day = routine[idx]
@@ -31,6 +32,42 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const [guide, setGuide] = useState(null)
   const [bar, setBar] = useState(null) // { ex, i, kg }
   const [summary, setSummary] = useState(null)
+  const [live, setLive] = useState(null) // { exId, i, phase: 'count'|'run', n, t0 }
+  const timers = useRef([])
+  const voiceOn = settings.voice !== false && voiceSupported()
+  const voiceRef = useRef(voiceOn)
+  useEffect(() => { voiceRef.current = voiceOn; if (!voiceOn) stopSpeak() }, [voiceOn])
+  const clearLive = () => { timers.current.forEach((x) => { clearTimeout(x); clearInterval(x) }); timers.current = []; stopSpeak() }
+  useEffect(() => clearLive, [])
+  const later = (fn, ms) => { timers.current.push(setTimeout(fn, ms)) }
+  const say = (txt) => { if (voiceRef.current) speak(txt) }
+
+  const startSet = (ex, i) => {
+    clearLive(); stopTimer?.()
+    unlockAudio(); primeSpeech(); buzz(20)
+    setLive({ exId: ex.id, i, phase: 'count', n: 3 })
+    tone(660)
+    later(() => { setLive((l) => l && { ...l, n: 2 }); tone(660) }, 1000)
+    later(() => { setLive((l) => l && { ...l, n: 1 }); tone(660) }, 2000)
+    later(() => {
+      setLive((l) => l && { ...l, phase: 'run', t0: Date.now() })
+      tone(988, 0.45, 0.26); buzz([60, 40, 120])
+      say(nextStart())
+      // frases cada 8-10 s mientras dura la serie
+      const loop = () => later(() => {
+        if (voiceRef.current && !isSpeaking()) speak(nextDuring())
+        loop()
+      }, 8000 + Math.random() * 2000)
+      loop()
+    }, 3000)
+  }
+  const cancelSet = () => { clearLive(); setLive(null) }
+  const finishSet = (ex, i) => {
+    const tut = live?.t0 ? Math.round((Date.now() - live.t0) / 1000) : 0
+    clearLive(); setLive(null)
+    toggle(ex, i, tut)
+    say(nextFinish())
+  }
   const pendingCel = useRef(null)
   const [now, setNow] = useState(Date.now())
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t) }, [])
@@ -65,10 +102,10 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const applyKg = (ex, kg) =>
     patchDraft((d) => ({ ...d, [ex.id]: fillSets(d[ex.id], ex.sets).map((x) => (x.done || x.tech === 'Calentamiento' ? x : { ...x, kg: String(kg) })) }))
 
-  const toggle = (ex, i) => {
+  const toggle = (ex, i, tut = 0) => {
     const all = setsOf(ex)
     const cur = all[i]
-    if (cur.done) return changeSet(ex, i, { done: false, pr: false })
+    if (cur.done) return changeSet(ex, i, { done: false, pr: false, tut: 0 })
     unlockAudio(); buzz(18)
     const warm = cur.tech === 'Calentamiento'
     const prev = lastSets(ex.id) || []
@@ -81,7 +118,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     const pr = warm ? null : prCheck(sessions, ex.id, all.filter((_, k) => k !== i && all[k].done), kg, reps)
     patchDraft((d) => ({
       ...d, _start: d._start || Date.now(),
-      [ex.id]: fillSets(d[ex.id], ex.sets).map((x, k) => (k === i ? { ...x, done: true, kg, reps, pr: !!pr } : x)),
+      [ex.id]: fillSets(d[ex.id], ex.sets).map((x, k) => (k === i ? { ...x, done: true, kg, reps, pr: !!pr, tut } : x)),
     }))
     startTimer(warm ? Math.min(ex.rest, 30) : ex.rest)
     if (pr) {
@@ -106,6 +143,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const anyDone = day.exercises.some((e) => setsOf(e).some((s) => s.done))
 
   const finish = async () => {
+    cancelSet()
     if (!anyDone) return notify('Marca al menos una serie como completada.')
     if (!(await askConfirm(`¿Finalizar y guardar la sesión? (${doneSets}/${totalSets} series)`, { confirmText: 'Guardar' }))) return
     const entries = {}
@@ -182,14 +220,22 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
 
   return (
     <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <div data-noswipe className="no-scrollbar safe-t sticky top-0 z-20 -mx-4 flex gap-2 overflow-x-auto bg-bg/95 px-4 pb-3 pt-3 backdrop-blur">
-        {routine.map((d, i) => (
-          <motion.button key={d.id} whileTap={{ scale: 0.93 }} onClick={() => setDayId(d.id)}
-            className={cn('h-14 min-w-14 shrink-0 rounded-xl px-3 text-center leading-tight', d.id === day.id ? 'bg-neon text-black' : 'bg-card text-zinc-300')}>
-            <div className="text-[10px] font-bold uppercase opacity-80">{d.weekday.slice(0, 3)}</div>
-            <div className="text-lg font-black">D{i + 1}</div>
-          </motion.button>
-        ))}
+      <div data-noswipe className="safe-t sticky top-0 z-20 -mx-4 flex items-center gap-2 bg-bg/95 px-4 pb-3 pt-3 backdrop-blur">
+        <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto">
+          {routine.map((d, i) => (
+            <motion.button key={d.id} whileTap={{ scale: 0.93 }} onClick={() => setDayId(d.id)}
+              className={cn('h-14 min-w-14 shrink-0 rounded-xl px-3 text-center leading-tight', d.id === day.id ? 'bg-neon text-black' : 'bg-card text-zinc-300')}>
+              <div className="text-[10px] font-bold uppercase opacity-80">{d.weekday.slice(0, 3)}</div>
+              <div className="text-lg font-black">D{i + 1}</div>
+            </motion.button>
+          ))}
+        </div>
+        <motion.button whileTap={{ scale: 0.9 }} disabled={!voiceSupported()} aria-pressed={voiceOn}
+          aria-label={voiceOn ? 'Silenciar voz del coach' : 'Activar voz del coach'}
+          onClick={() => { const v = !voiceOn; setState((s) => ({ ...s, settings: { ...s.settings, voice: v } })); if (v) { primeSpeech(); speak('Coach activado') } else stopSpeak() }}
+          className={cn('grid h-14 w-14 shrink-0 place-items-center rounded-xl border-2 disabled:opacity-40', voiceOn ? 'border-neon bg-neon/15 text-neon' : 'border-line bg-card text-zinc-500')}>
+          {voiceOn ? <Volume2 size={26} /> : <VolumeX size={26} />}
+        </motion.button>
       </div>
 
       {deload && (
@@ -259,6 +305,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
                 onChange={(k, p) => changeSet(ex, k, p)} onToggle={(k) => toggle(ex, k)}
                 onEdit={() => setEdit(ex)} onGuide={() => setGuide(ex)}
                 onAdd={(kind) => addSet(ex, kind)} onRemove={(k) => removeSet(ex, k)} onApplyKg={(kg) => applyKg(ex, kg)} onCopy={(k) => copySet(ex, k)}
+                live={live?.exId === ex.id ? live : null} onStart={(k) => startSet(ex, k)} onFinish={() => finishSet(ex, live.i)} onCancel={cancelSet}
                 onBar={(k) => setBar({ ex, i: k, kg: num(setsOf(ex)[k].kg) || num(lastSets(ex.id)?.[k]?.kg) || 0 })} />
             ))}
           </div>

@@ -1,11 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ChevronDown, CircleHelp, Copy, Dumbbell, Flame, Minus, Pencil, Plus, TrendingUp, Trophy, X } from 'lucide-react'
+import { Check, ChevronDown, CircleHelp, Copy, Dumbbell, Flame, Minus, Pencil, Play, Plus, Square, TrendingUp, Trophy, X } from 'lucide-react'
 import { TECHNIQUES } from '../data'
 import { Badge, Card, cn } from '../ui'
 import { fmtKg, formatPrev, num, parseTarget, shouldProgress } from '../utils'
 
 const isWarm = (s) => s.tech === 'Calentamiento'
+
+function Stopwatch({ t0 }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(i) }, [])
+  const s = Math.max(0, Math.floor((now - t0) / 1000))
+  return <span className="tabular-nums">{String(Math.floor(s / 60)).padStart(2, '0')}:{String(s % 60).padStart(2, '0')}</span>
+}
 
 /** Entrada numérica con botones − / + grandes (no hace falta abrir el teclado) */
 function Stepper({ label, value, placeholder, step, inputMode, onChange }) {
@@ -29,7 +36,7 @@ function Stepper({ label, value, placeholder, step, inputMode, onChange }) {
   )
 }
 
-export default function ExerciseCard({ ex, index, sets, prev, editing, onChange, onToggle, onBar, onEdit, onGuide, onAdd, onRemove, onApplyKg, onCopy }) {
+export default function ExerciseCard({ ex, index, sets, prev, editing, onChange, onToggle, onBar, onEdit, onGuide, onAdd, onRemove, onApplyKg, onCopy, live, onStart, onFinish, onCancel }) {
   const [open, setOpen] = useState(true)
   const t = parseTarget(ex.reps)
   const prevText = prev ? formatPrev(prev, t.mode) : null
@@ -93,8 +100,12 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
                 if (!warm) wi++
                 const ph = warm ? null : prev?.[wi] || prev?.[prev.length - 1]
                 const extra = !warm && wi >= ex.sets
+                const L = live && live.i === i ? live : null
                 return (
-                  <div key={i} className={cn('rounded-xl p-2 transition-colors', s.done ? 'bg-neon/10' : 'bg-card2/50', warm && 'ring-1 ring-yellow-400/30')}>
+                  <motion.div key={i}
+                    animate={L?.phase === 'run' ? { boxShadow: ['0 0 0 2px #f97316, 0 0 0px #f9731600', '0 0 0 2px #f97316, 0 0 22px #f97316aa', '0 0 0 2px #f97316, 0 0 0px #f9731600'] } : { boxShadow: '0 0 0 0px #f9731600' }}
+                    transition={L?.phase === 'run' ? { duration: 1.4, repeat: Infinity } : { duration: 0.2 }}
+                    className={cn('rounded-xl p-2 transition-colors', L ? 'bg-fire/10' : s.done ? 'bg-neon/10' : 'bg-card2/50', warm && !L && 'ring-1 ring-yellow-400/30')}>
                     <div className="mb-1.5 flex items-center gap-2 pl-1">
                       <span className={cn('text-sm font-black', warm ? 'text-yellow-400' : 'text-zinc-400')}>
                         {warm ? <span className="flex items-center gap-1"><Flame size={14} /> Calentamiento</span> : `Serie ${wi + 1}`}
@@ -112,16 +123,56 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
                       <Stepper label={repLabel} value={s.reps} placeholder={ph ? String(ph.reps || '') : t.max ? String(t.max) : '0'} step={1} inputMode="numeric"
                         onChange={(v) => onChange(i, { reps: v })} />
                     </div>
-                    <div className="mt-2 flex gap-2">
-                      <motion.button whileTap={{ scale: 0.95 }} onClick={() => onToggle(i)} aria-label={`Serie ${i + 1} completada`} aria-pressed={s.done}
-                        className={cn('flex h-14 flex-1 items-center justify-center gap-2 rounded-xl border-2 text-base font-black transition-colors', s.done ? 'border-neon bg-neon text-black' : 'border-zinc-600 text-zinc-300')}>
-                        <Check size={26} strokeWidth={4} /> {s.done ? 'Hecha' : 'Completar'}
-                      </motion.button>
-                      <motion.button whileTap={{ scale: 0.92 }} onClick={() => onCopy(i)} aria-label="Copiar serie anterior"
-                        className="flex h-14 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-card2 text-[10px] font-bold uppercase text-zinc-300">
-                        <Copy size={20} />Copiar
-                      </motion.button>
-                    </div>
+                    {L?.phase === 'count' ? (
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="flex h-20 flex-1 items-center justify-center rounded-xl border-2 border-fire bg-fire/15">
+                          <AnimatePresence mode="popLayout">
+                            <motion.span key={L.n} initial={{ scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+                              className="text-6xl font-black text-fire">{L.n}</motion.span>
+                          </AnimatePresence>
+                        </div>
+                        <button onClick={onCancel} className="h-20 w-24 rounded-xl bg-card2 text-sm font-bold text-zinc-300 active:scale-95">Cancelar</button>
+                      </div>
+                    ) : L?.phase === 'run' ? (
+                      <div className="mt-2">
+                        <div className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-bg py-2 text-fire">
+                          <motion.span animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1, repeat: Infinity }} className="h-3 w-3 rounded-full bg-fire" />
+                          <span className="text-xs font-bold uppercase tracking-wider">Bajo tensión</span>
+                          <span className="text-4xl font-black"><Stopwatch t0={L.t0} /></span>
+                        </div>
+                        <motion.button whileTap={{ scale: 0.97 }} onClick={onFinish} aria-label="Terminar serie"
+                          className="flex h-16 w-full items-center justify-center gap-2 rounded-xl bg-fire text-xl font-black tracking-wide text-black">
+                          <Square size={22} fill="currentColor" /> TERMINAR SERIE
+                        </motion.button>
+                      </div>
+                    ) : s.done ? (
+                      <div className="mt-2 flex gap-2">
+                        <motion.button whileTap={{ scale: 0.95 }} onClick={() => onToggle(i)} aria-label={`Serie ${i + 1} completada`} aria-pressed
+                          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-neon bg-neon text-base font-black text-black">
+                          <Check size={26} strokeWidth={4} /> Hecha{s.tut ? ` · ${s.tut}s` : ''} <span className="text-[10px] font-bold opacity-60">(toca: deshacer)</span>
+                        </motion.button>
+                        <motion.button whileTap={{ scale: 0.92 }} onClick={() => onCopy(i)} aria-label="Copiar serie anterior"
+                          className="flex h-14 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-card2 text-[10px] font-bold uppercase text-zinc-300">
+                          <Copy size={20} />Copiar
+                        </motion.button>
+                      </div>
+                    ) : (
+                      <div className="mt-2">
+                        <div className="flex gap-2">
+                          <motion.button whileTap={{ scale: 0.97 }} onClick={() => onStart(i)} aria-label={`Iniciar serie ${i + 1}`}
+                            className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl bg-neon text-xl font-black tracking-wide text-black shadow-lg shadow-neon/25">
+                            <Play size={24} fill="currentColor" /> INICIAR SERIE
+                          </motion.button>
+                          <motion.button whileTap={{ scale: 0.92 }} onClick={() => onCopy(i)} aria-label="Copiar serie anterior"
+                            className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-card2 text-[10px] font-bold uppercase text-zinc-300">
+                            <Copy size={20} />Copiar
+                          </motion.button>
+                        </div>
+                        <button onClick={() => onToggle(i)} aria-label={`Marcar serie ${i + 1} hecha`} className="mt-1.5 h-8 w-full rounded-lg text-xs font-semibold text-zinc-500 active:text-zinc-300">
+                          Marcar como hecha sin cronómetro
+                        </button>
+                      </div>
+                    )}
                     <div className="mt-2 flex gap-2">
                       <motion.button whileTap={{ scale: 0.95 }} onClick={() => onBar(i)}
                         className="flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-fire/15 px-2 text-sm font-bold text-fire">
@@ -135,7 +186,7 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
                         <button onClick={() => onRemove(i)} aria-label="Quitar serie" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-red-950 text-red-400"><X size={18} /></button>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 )
               })}
             </div>
