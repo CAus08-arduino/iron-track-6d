@@ -6,6 +6,7 @@ import DayView from './components/DayView'
 import MusclesTab from './components/MusclesTab'
 import Settings from './components/Settings'
 import RestTimer from './components/RestTimer'
+import { configure } from './coach'
 import Celebration from './components/Celebration'
 import Toast from './components/Toast'
 import { DialogHost } from './dialog'
@@ -39,6 +40,8 @@ export default function App() {
 
   // Pide al navegador que no borre los datos
   useEffect(() => { navigator.storage?.persist?.().catch(() => {}) }, [])
+
+  useEffect(() => { configure({ name: settings.voiceName || '', rate: settings.voiceRate || 1, pitch: settings.voicePitch || 1 }) }, [settings.voiceName, settings.voiceRate, settings.voicePitch])
 
   // Pantalla encendida mientras se entrena
   useEffect(() => {

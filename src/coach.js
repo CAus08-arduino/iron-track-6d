@@ -35,9 +35,14 @@ export const PHRASES = {
 }
 
 let voice = null
+const prefs = { name: '', rate: 1, pitch: 1 }
+export function configure(p) { Object.assign(prefs, p); pickVoice() }
+export const listVoices = () => (ok() ? speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang)) : [])
 function pickVoice() {
   if (!ok()) return
-  const vs = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang))
+  const vs = listVoices()
+  const chosen = prefs.name && vs.find((v) => v.name === prefs.name)
+  if (chosen) { voice = chosen; return }
   const rank = (v) => ['es-MX', 'es-US', 'es-ES'].findIndex((l) => v.lang.replace('_', '-').toLowerCase() === l.toLowerCase())
   const score = (v) => (rank(v) < 0 ? 9 : rank(v)) * 2 + (v.localService ? 0 : 1) // prefiere voz local (offline)
   voice = vs.sort((a, b) => score(a) - score(b))[0] || null
@@ -68,7 +73,7 @@ export function speak(text) {
       const u = new SpeechSynthesisUtterance(text)
       if (!voice) pickVoice()
       if (voice) { u.voice = voice; u.lang = voice.lang } else u.lang = 'es-MX'
-      u.rate = 1.08; u.pitch = 1.12; u.volume = 1
+      u.rate = prefs.rate; u.pitch = prefs.pitch; u.volume = 1
       u.onstart = () => { status.started = Date.now(); status.error = '' }
       u.onerror = (e) => { if (e.error !== 'canceled' && e.error !== 'interrupted') status.error = e.error || 'error' }
       speechSynthesis.speak(u)

@@ -5,7 +5,7 @@ import { BAR_OPTIONS } from '../data'
 import { defaultState, validateBackup } from '../store'
 import { dkey, fmtDate } from '../utils'
 import { cn } from '../ui'
-import { testVoice } from '../coach'
+import { listVoices, testVoice } from '../coach'
 
 function Toggle({ on, onChange, label, hint }) {
   return (
@@ -111,7 +111,20 @@ export default function Settings({ state, setState }) {
           hint="Notificación si la app está en segundo plano. Funciona mejor con la app instalada." />}
         <Toggle on={state.settings.voice !== false} onChange={(v) => set({ voice: v })} label="Voz del coach"
           hint="Frases motivadoras durante las series." />
-        <div className="rounded-xl bg-bg p-3">
+        <div className="space-y-3 rounded-xl bg-bg p-3">
+          <label className="block text-xs uppercase text-zinc-400">Voz
+            <select value={state.settings.voiceName || ''} onChange={(e) => set({ voiceName: e.target.value })}
+              className="mt-1 h-12 w-full rounded-xl border border-line bg-card px-3 text-base normal-case text-white">
+              <option value="">Automática</option>
+              {listVoices().map((v) => <option key={v.name + v.lang} value={v.name}>{v.name} ({v.lang}){v.localService ? '' : ' · en línea'}</option>)}
+            </select>
+          </label>
+          <label className="block text-xs uppercase text-zinc-400">Velocidad: {(state.settings.voiceRate || 1).toFixed(2)}
+            <input type="range" min="0.7" max="1.4" step="0.05" value={state.settings.voiceRate || 1} onChange={(e) => set({ voiceRate: Number(e.target.value) })} className="mt-1 w-full accent-green-500" />
+          </label>
+          <label className="block text-xs uppercase text-zinc-400">Tono: {(state.settings.voicePitch || 1).toFixed(2)}
+            <input type="range" min="0.6" max="1.5" step="0.05" value={state.settings.voicePitch || 1} onChange={(e) => set({ voicePitch: Number(e.target.value) })} className="mt-1 w-full accent-green-500" />
+          </label>
           <button onClick={async () => { setVoiceMsg('Probando…'); const r = await testVoice(); setVoiceMsg((r.ok ? '✅ ' : '⚠️ ') + r.msg) }}
             className="h-11 w-full rounded-lg bg-neon/15 text-sm font-black text-neon active:scale-[.98]">Probar voz del coach</button>
           {voiceMsg && <p className="mt-2 text-xs text-zinc-300">{voiceMsg}</p>}
