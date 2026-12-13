@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCheck, ChevronRight, Pencil, Plus, Snowflake } from 'lucide-react'
+import { CheckCheck, ChevronRight, Pencil, Plus, Radio, Snowflake } from 'lucide-react'
 import ExerciseCard from './ExerciseCard'
 import ExerciseEditor from './ExerciseEditor'
 import BarBuilder from './BarBuilder'
 import GuideSheet from './GuideSheet'
 import RankCard from './RankCard'
+import WarmupChecklist from './WarmupChecklist'
+import SessionSummary from './SessionSummary'
 import BodyMap from './BodyMap'
 import { dayStates } from './MusclesTab'
 import { askConfirm, notify } from '../dialog'
 import { Button, Card, Sheet, cn } from '../ui'
 import { MUSCLES, dayMuscles, exerciseRecord } from '../muscles'
-import { buzz, celebrate, computeRank, emptySet, fillSets, fmtKg, isWork, num, parseTarget, uid, unlockAudio, weekInfo, weekStart } from '../utils'
+import { buzz, celebrate, computeRank, emptySet, estimateKcal, fillSets, fmtDuration, fmtKg, isWork, num, parseTarget, prCheck, sessionVolume, uid, unlockAudio, weekInfo, weekStart } from '../utils'
 
 const variants = {
   enter: (d) => ({ opacity: 0, x: d * 36 }),
@@ -28,6 +30,10 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const [edit, setEdit] = useState(null)
   const [guide, setGuide] = useState(null)
   const [bar, setBar] = useState(null) // { ex, i, kg }
+  const [summary, setSummary] = useState(null)
+  const pendingCel = useRef(null)
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t) }, [])
   const prevIdx = useRef(idx)
   const prShown = useRef({})
   const touch = useRef(null)
@@ -62,7 +68,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const toggle = (ex, i) => {
     const all = setsOf(ex)
     const cur = all[i]
-    if (cur.done) return changeSet(ex, i, { done: false })
+    if (cur.done) return changeSet(ex, i, { done: false, pr: false })
     unlockAudio(); buzz(18)
     const warm = cur.tech === 'Calentamiento'
     const prev = lastSets(ex.id) || []
@@ -72,16 +78,26 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     const t = parseTarget(ex.reps)
     const kg = cur.kg !== '' ? cur.kg : ref?.kg ?? ''
     const reps = cur.reps !== '' ? cur.reps : ref?.reps ?? (t.max ? String(t.max) : '')
-    changeSet(ex, i, { done: true, kg, reps })
+    const pr = warm ? null : prCheck(sessions, ex.id, all.filter((_, k) => k !== i && all[k].done), kg, reps)
+    patchDraft((d) => ({
+      ...d, _start: d._start || Date.now(),
+      [ex.id]: fillSets(d[ex.id], ex.sets).map((x, k) => (k === i ? { ...x, done: true, kg, reps, pr: !!pr } : x)),
+    }))
     startTimer(warm ? Math.min(ex.rest, 30) : ex.rest)
-
-    // Récord personal al instante
-    const rec = exerciseRecord(sessions, ex.id)
-    if (!warm && rec > 0 && num(kg) > rec && num(kg) > (prShown.current[ex.id] || 0)) {
-      prShown.current[ex.id] = num(kg)
-      celebrate(true)
-      onToast(`¡Nuevo récord en ${ex.name}: ${fmtKg(num(kg))} kg!`)
+    if (pr) {
+      celebrate(true); buzz([40, 60, 40])
+      onToast(`🏆 ¡NUEVO PR en ${ex.name}: ${fmtKg(num(kg))} kg × ${num(reps)}!`)
     }
+  }
+
+  const copySet = (ex, i) => {
+    const all = setsOf(ex)
+    const warm = all[i].tech === 'Calentamiento'
+    let ref = [...all.slice(0, i)].reverse().find((s) => (s.tech === 'Calentamiento') === warm && (s.kg !== '' || s.reps !== ''))
+    if (!ref && !warm) { const p = lastSets(ex.id); ref = p?.[all.slice(0, i).filter((s) => s.tech !== 'Calentamiento').length] || p?.[p.length - 1] }
+    if (!ref) return onToast('No hay una serie anterior que copiar.')
+    buzz(10)
+    changeSet(ex, i, { kg: String(ref.kg ?? ''), reps: String(ref.reps ?? ''), tech: ref.tech && ref.tech !== 'Calentamiento' ? ref.tech : all[i].tech })
   }
 
   const workDone = (e) => Math.min(e.sets, setsOf(e).filter((s) => s.done && s.tech !== 'Calentamiento').length)
@@ -97,7 +113,11 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
       const sets = setsOf(e).filter((s) => s.done || s.kg !== '' || s.reps !== '')
       if (sets.length) entries[e.id] = sets
     }
-    const session = { id: uid(), date: new Date().toISOString(), dayId: day.id, entries }
+    const ms = draft._start ? Math.min(Date.now() - draft._start, 3 * 3600000) : Math.max(15, doneSets * 2.5) * 60000
+    const bodyKg = [...(state.body || [])].reverse().find((b) => b.kg)?.kg || 75
+    const kcal = estimateKcal(ms, bodyKg)
+    const session = { id: uid(), date: new Date().toISOString(), dayId: day.id, entries, duration: Math.round(ms / 1000), kcal }
+    const prs = day.exercises.filter((e) => (entries[e.id] || []).some((x) => x.pr && isWork(x))).map((e) => e.name)
     const all = [...sessions, session]
 
     const before = computeRank(sessions.length), after = computeRank(all.length)
@@ -120,7 +140,12 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
       return { ...s, sessions: [...s.sessions, session], drafts: nd, achievements: [...(s.achievements || []), ...newAch] }
     })
     prShown.current = {}
-    if (cel) onCelebrate(cel)
+    pendingCel.current = cel
+    setSummary({ title: day.title, ms, kcal, volume: Math.round(sessionVolume(session)), sets: day.exercises.reduce((a, e) => a + (entries[e.id] || []).filter(isWork).length, 0), prs })
+  }
+  const closeSummary = () => {
+    setSummary(null)
+    if (pendingCel.current) { const c = pendingCel.current; pendingCel.current = null; onCelebrate(c) }
   }
 
   const saveEx = (f) => {
@@ -217,13 +242,23 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
             <motion.div className="h-full bg-neon" animate={{ width: `${totalSets ? (doneSets / totalSets) * 100 : 0}%` }} transition={{ duration: 0.4 }} />
           </div>
 
+          {draft._start && (
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-neon/30 bg-neon/10 px-3 py-2 text-sm">
+              <Radio size={16} className="animate-pulse text-neon" />
+              <span className="font-black text-neon">EN VIVO</span>
+              <span className="text-zinc-300">{fmtDuration(now - draft._start)}</span>
+              {settings.keepAwake && 'wakeLock' in navigator && <span className="ml-auto text-xs text-zinc-400">Pantalla siempre encendida</span>}
+            </div>
+          )}
+          <WarmupChecklist checked={draft._warm || []} onToggle={(i) => patchDraft((d) => { const w = [...(d._warm || [])]; w[i] = !w[i]; return { ...d, _warm: w } })} />
+
           <div className="space-y-4">
             {day.exercises.map((ex, i) => (
               <ExerciseCard key={ex.id} ex={ex} index={i} editing={editing}
                 sets={setsOf(ex)} prev={lastSets(ex.id)}
                 onChange={(k, p) => changeSet(ex, k, p)} onToggle={(k) => toggle(ex, k)}
                 onEdit={() => setEdit(ex)} onGuide={() => setGuide(ex)}
-                onAdd={(kind) => addSet(ex, kind)} onRemove={(k) => removeSet(ex, k)} onApplyKg={(kg) => applyKg(ex, kg)}
+                onAdd={(kind) => addSet(ex, kind)} onRemove={(k) => removeSet(ex, k)} onApplyKg={(kg) => applyKg(ex, kg)} onCopy={(k) => copySet(ex, k)}
                 onBar={(k) => setBar({ ex, i: k, kg: num(setsOf(ex)[k].kg) || num(lastSets(ex.id)?.[k]?.kg) || 0 })} />
             ))}
           </div>
@@ -239,6 +274,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
         </motion.div>
       </AnimatePresence>
 
+      <SessionSummary data={summary} onClose={closeSummary} />
       <Sheet open={!!edit} onClose={() => setEdit(null)}>
         {edit && <ExerciseEditor key={edit.id} exercise={edit} onSave={saveEx} onDelete={() => delEx(edit.id)} onClose={() => setEdit(null)} />}
       </Sheet>

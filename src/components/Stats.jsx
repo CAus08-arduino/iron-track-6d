@@ -4,6 +4,8 @@ import { Dumbbell, Flame, Weight } from 'lucide-react'
 import RankCard from './RankCard'
 import BodyWeight from './BodyWeight'
 import History from './History'
+import Records from './Records'
+import StreakCalendar from './StreakCalendar'
 import { dkey, fmtDate, fmtKg, isWork, num, sessionVolume, weekInfo, weekStart } from '../utils'
 
 const axis = { stroke: '#71717a', fontSize: 11 }
@@ -68,6 +70,8 @@ export default function Stats({ state, setState }) {
     <div className="space-y-4">
       <h1 className="pt-3 text-2xl font-black safe-t">Progreso</h1>
       <RankCard state={state} />
+      <Records state={state} />
+      <StreakCalendar state={state} />
       <div className="grid grid-cols-2 gap-3">
         <Tile icon={Flame} color="text-fire" label="Racha semanal" value={streak}
           sub={`${byWeek[thisWeek]?.count || 0}/${settings.weekMin} sesiones esta semana`} />

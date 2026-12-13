@@ -185,3 +185,45 @@ export function celebrate(small = false) {
     confetti({ ...o, particleCount: 55, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } })
   }, 250)
 }
+
+/**
+ * ¿Esta serie supera mi mejor marca? (mayor peso, o más reps con un peso ya usado)
+ * `extra` = series ya completadas hoy en el mismo ejercicio. Sin historial no hay PR.
+ */
+export function prCheck(sessions, exId, extra, kg, reps) {
+  const hist = sessions.flatMap((s) => (s.entries[exId] || []).filter(isWork))
+  if (!hist.length) return null
+  const pool = [...hist, ...extra.filter(isWork)]
+  const k = num(kg), r = num(reps)
+  if (k <= 0 && r <= 0) return null
+  const bestKg = Math.max(...pool.map((x) => num(x.kg)))
+  if (k > bestKg) return 'peso'
+  if (k > 0) {
+    const same = pool.filter((x) => num(x.kg) === k).map((x) => num(x.reps))
+    if (same.length && r > Math.max(...same)) return 'reps'
+  }
+  return null
+}
+
+export const fmtDuration = (ms) => {
+  const m = Math.max(1, Math.round(ms / 60000))
+  return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`
+}
+
+/** kcal estimadas: entrenamiento de fuerza ≈ 5 MET */
+export const estimateKcal = (ms, bodyKg = 75) => Math.round(5 * 3.5 * bodyKg / 200 * (ms / 60000))
+
+/** Mejor marca por ejercicio: { exId: { kg, reps, date } } */
+export function bestRecords(sessions) {
+  const out = {}
+  for (const s of sessions) {
+    for (const [id, sets] of Object.entries(s.entries)) {
+      for (const x of sets.filter(isWork)) {
+        const kg = num(x.kg), reps = num(x.reps)
+        const cur = out[id]
+        if (!cur || kg > cur.kg || (kg === cur.kg && reps > cur.reps)) out[id] = { kg, reps, date: s.date }
+      }
+    }
+  }
+  return out
+}

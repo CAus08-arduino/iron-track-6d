@@ -1,14 +1,35 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ChevronDown, CircleHelp, Dumbbell, Flame, Pencil, Plus, TrendingUp, X } from 'lucide-react'
+import { Check, ChevronDown, CircleHelp, Copy, Dumbbell, Flame, Minus, Pencil, Plus, TrendingUp, Trophy, X } from 'lucide-react'
 import { TECHNIQUES } from '../data'
 import { Badge, Card, cn } from '../ui'
 import { fmtKg, formatPrev, num, parseTarget, shouldProgress } from '../utils'
 
-const inp = 'h-14 w-full rounded-xl border border-line bg-bg text-center text-2xl font-black outline-none focus:border-neon placeholder:text-zinc-600 placeholder:font-semibold'
 const isWarm = (s) => s.tech === 'Calentamiento'
 
-export default function ExerciseCard({ ex, index, sets, prev, editing, onChange, onToggle, onBar, onEdit, onGuide, onAdd, onRemove, onApplyKg }) {
+/** Entrada numérica con botones − / + grandes (no hace falta abrir el teclado) */
+function Stepper({ label, value, placeholder, step, inputMode, onChange }) {
+  const bump = (d) => {
+    const cur = value !== '' ? Number(value) : Number(placeholder) || 0
+    const next = Math.max(0, Math.round((cur + d) * 100) / 100)
+    onChange(String(next))
+    try { navigator.vibrate?.(8) } catch { /* sin vibración */ }
+  }
+  const btn = 'grid h-14 w-11 shrink-0 place-items-center rounded-xl bg-card2 text-zinc-100 active:scale-90 active:bg-neon active:text-black'
+  return (
+    <div>
+      <span className="block text-center text-[10px] uppercase tracking-wider text-zinc-500">{label}</span>
+      <div className="flex items-center gap-1">
+        <button type="button" aria-label={`Restar ${label}`} onClick={() => bump(-step)} className={btn}><Minus size={22} strokeWidth={3} /></button>
+        <input type="number" inputMode={inputMode} step="0.25" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)}
+          className="h-14 w-full min-w-0 rounded-xl border border-line bg-bg text-center text-2xl font-black outline-none focus:border-neon placeholder:text-zinc-600 placeholder:font-semibold" />
+        <button type="button" aria-label={`Sumar ${label}`} onClick={() => bump(step)} className={btn}><Plus size={22} strokeWidth={3} /></button>
+      </div>
+    </div>
+  )
+}
+
+export default function ExerciseCard({ ex, index, sets, prev, editing, onChange, onToggle, onBar, onEdit, onGuide, onAdd, onRemove, onApplyKg, onCopy }) {
   const [open, setOpen] = useState(true)
   const t = parseTarget(ex.reps)
   const prevText = prev ? formatPrev(prev, t.mode) : null
@@ -74,24 +95,34 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
                 const extra = !warm && wi >= ex.sets
                 return (
                   <div key={i} className={cn('rounded-xl p-2 transition-colors', s.done ? 'bg-neon/10' : 'bg-card2/50', warm && 'ring-1 ring-yellow-400/30')}>
-                    <div className="flex items-end gap-2">
-                      <div className={cn('w-6 pb-4 text-center text-sm font-black', warm ? 'text-yellow-400' : 'text-zinc-500')}>{warm ? <Flame size={15} className="mx-auto" /> : wi + 1}</div>
-                      <label className="flex-1">
-                        <span className="block text-center text-[10px] uppercase tracking-wider text-zinc-500">Peso (kg)</span>
-                        <input type="number" inputMode="decimal" step="0.25" value={s.kg} placeholder={ph ? String(ph.kg || '') : '0'}
-                          onChange={(e) => onChange(i, { kg: e.target.value })} className={inp} />
-                      </label>
-                      <label className="flex-1">
-                        <span className="block text-center text-[10px] uppercase tracking-wider text-zinc-500">{repLabel}</span>
-                        <input type="number" inputMode="numeric" value={s.reps} placeholder={ph ? String(ph.reps || '') : t.max ? String(t.max) : '0'}
-                          onChange={(e) => onChange(i, { reps: e.target.value })} className={inp} />
-                      </label>
-                      <motion.button whileTap={{ scale: 0.85 }} onClick={() => onToggle(i)} aria-label={`Serie ${i + 1} completada`} aria-pressed={s.done}
-                        className={cn('grid h-14 w-16 shrink-0 place-items-center rounded-xl border-2 transition-colors', s.done ? 'border-neon bg-neon text-black' : 'border-zinc-600 text-zinc-600')}>
-                        <Check size={30} strokeWidth={4} />
+                    <div className="mb-1.5 flex items-center gap-2 pl-1">
+                      <span className={cn('text-sm font-black', warm ? 'text-yellow-400' : 'text-zinc-400')}>
+                        {warm ? <span className="flex items-center gap-1"><Flame size={14} /> Calentamiento</span> : `Serie ${wi + 1}`}
+                      </span>
+                      {s.done && s.pr && (
+                        <motion.span initial={{ scale: 0.3, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 12 }}
+                          className="flex items-center gap-1 rounded-md bg-yellow-400 px-2 py-0.5 text-xs font-black text-black shadow shadow-yellow-400/40">
+                          <Trophy size={13} /> NUEVO PR
+                        </motion.span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Stepper label="Peso (kg)" value={s.kg} placeholder={ph ? String(ph.kg || '') : '0'} step={2.5} inputMode="decimal"
+                        onChange={(v) => onChange(i, { kg: v })} />
+                      <Stepper label={repLabel} value={s.reps} placeholder={ph ? String(ph.reps || '') : t.max ? String(t.max) : '0'} step={1} inputMode="numeric"
+                        onChange={(v) => onChange(i, { reps: v })} />
+                    </div>
+                    <div className="mt-2 flex gap-2">
+                      <motion.button whileTap={{ scale: 0.95 }} onClick={() => onToggle(i)} aria-label={`Serie ${i + 1} completada`} aria-pressed={s.done}
+                        className={cn('flex h-14 flex-1 items-center justify-center gap-2 rounded-xl border-2 text-base font-black transition-colors', s.done ? 'border-neon bg-neon text-black' : 'border-zinc-600 text-zinc-300')}>
+                        <Check size={26} strokeWidth={4} /> {s.done ? 'Hecha' : 'Completar'}
+                      </motion.button>
+                      <motion.button whileTap={{ scale: 0.92 }} onClick={() => onCopy(i)} aria-label="Copiar serie anterior"
+                        className="flex h-14 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-card2 text-[10px] font-bold uppercase text-zinc-300">
+                        <Copy size={20} />Copiar
                       </motion.button>
                     </div>
-                    <div className="mt-2 flex gap-2 pl-8">
+                    <div className="mt-2 flex gap-2">
                       <motion.button whileTap={{ scale: 0.95 }} onClick={() => onBar(i)}
                         className="flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-fire/15 px-2 text-sm font-bold text-fire">
                         <Dumbbell size={16} /> Armar barra
