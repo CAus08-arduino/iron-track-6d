@@ -41,7 +41,7 @@ export default function App() {
   // Pide al navegador que no borre los datos
   useEffect(() => { navigator.storage?.persist?.().catch(() => {}) }, [])
 
-  useEffect(() => { configure({ name: settings.voiceName || '', rate: settings.voiceRate || 1, pitch: settings.voicePitch || 1 }) }, [settings.voiceName, settings.voiceRate, settings.voicePitch])
+  useEffect(() => { configure({ clips: settings.voiceClips !== false, name: settings.voiceName || '', rate: settings.voiceRate || 1, pitch: settings.voicePitch || 1 }) }, [settings.voiceClips, settings.voiceName, settings.voiceRate, settings.voicePitch])
 
   // Pantalla encendida mientras se entrena
   useEffect(() => {

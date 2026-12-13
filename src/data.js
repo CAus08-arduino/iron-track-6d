@@ -70,6 +70,7 @@ export const DEFAULT_SETTINGS = {
   keepAwake: true,
   notifyRest: false,
   voice: true,
+  voiceClips: true,
   voiceName: '',
   voiceRate: 1,
   voicePitch: 1,

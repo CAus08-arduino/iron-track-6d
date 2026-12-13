@@ -240,3 +240,5 @@ export function tone(freq = 660, dur = 0.16, vol = 0.18) {
     o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02)
   } catch { /* sin audio */ }
 }
+
+export const audioCtx = () => { unlockAudio(); return ctx }

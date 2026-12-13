@@ -111,7 +111,10 @@ export default function Settings({ state, setState }) {
           hint="Notificación si la app está en segundo plano. Funciona mejor con la app instalada." />}
         <Toggle on={state.settings.voice !== false} onChange={(v) => set({ voice: v })} label="Voz del coach"
           hint="Frases motivadoras durante las series." />
+        <Toggle on={state.settings.voiceClips !== false} onChange={(v) => set({ voiceClips: v })} label="Usar voz grabada (ElevenLabs)"
+          hint="Audios incluidos en la app: suenan naturales y funcionan sin conexión. Si la apagas se usa la voz del móvil." />
         <div className="space-y-3 rounded-xl bg-bg p-3">
+          <p className="text-[11px] text-zinc-500">Voz, velocidad y tono se aplican solo a la voz del móvil.</p>
           <label className="block text-xs uppercase text-zinc-400">Voz
             <select value={state.settings.voiceName || ''} onChange={(e) => set({ voiceName: e.target.value })}
               className="mt-1 h-12 w-full rounded-xl border border-line bg-card px-3 text-base normal-case text-white">

@@ -1,6 +1,8 @@
+import { audioCtx } from './utils'
+
 // Coach de voz: Web Speech API (voces del propio móvil, sin MP3, funciona offline si hay voz local)
 const ok = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'
-export const voiceSupported = ok
+export const voiceSupported = () => ok() || clipsAvailable()
 
 export const PHRASES = {
   start: [
@@ -32,11 +34,13 @@ export const PHRASES = {
     '¡Eso es trabajo de campeón!',
   ],
   rest: '¡Tiempo! Prepárate para la siguiente serie',
+  ready: '¡Preparado!',
+  hello: '¡Coach activado! Vamos a entrenar.',
 }
 
 let voice = null
 const prefs = { name: '', rate: 1, pitch: 1 }
-export function configure(p) { Object.assign(prefs, p); pickVoice() }
+export function configure(p) { Object.assign(prefs, p); clipsOn = p.clips !== false; pickVoice() }
 export const listVoices = () => (ok() ? speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang)) : [])
 function pickVoice() {
   if (!ok()) return
@@ -59,14 +63,58 @@ export function mixWithOthers() {
 
 export const status = { started: 0, error: '' }
 
+// ---- Audios grabados (ElevenLabs) reproducidos con Web Audio: no pausan tu música ----
+const FILES = import.meta.glob('./assets/voice/*.mp3', { eager: true, query: '?url', import: 'default' })
+const URLS = {}
+for (const [path, url] of Object.entries(FILES)) URLS[path.split('/').pop().replace('.mp3', '')] = url
+const TEXT_KEY = new Map()
+for (const g of ['start', 'during', 'finish']) PHRASES[g].forEach((tx, i) => TEXT_KEY.set(tx, `${g}-${i}`))
+TEXT_KEY.set(PHRASES.rest, 'rest'); TEXT_KEY.set(PHRASES.ready, 'ready'); TEXT_KEY.set(PHRASES.hello, 'hello')
+export const clipsAvailable = () => Object.keys(URLS).length > 0
+const buffers = new Map()
+let src = null
+let clipsOn = true
+let playing = false
+async function playClip(key) {
+  const c = audioCtx()
+  if (!c || !URLS[key]) return false
+  try {
+    let buf = buffers.get(key)
+    if (!buf) {
+      const res = await fetch(URLS[key])
+      buf = await c.decodeAudioData(await res.arrayBuffer())
+      buffers.set(key, buf)
+    }
+    stopClip()
+    const s = c.createBufferSource(), g = c.createGain()
+    s.buffer = buf; g.gain.value = 1
+    s.connect(g); g.connect(c.destination)
+    s.onended = () => { if (src === s) { playing = false; src = null } }
+    src = s; playing = true; status.started = Date.now(); status.error = ''
+    s.start()
+    return true
+  } catch (e) { status.error = String(e?.message || e); return false }
+}
+function stopClip() { try { src?.stop() } catch { /* ya parado */ } src = null; playing = false }
+
 /** Llamar dentro de un toque: dice algo de verdad para desbloquear la voz en móviles */
 export function primeSpeech(text = '') {
-  if (!ok()) return
   mixWithOthers()
   if (text) speak(text)
 }
 
 export function speak(text) {
+  if (!text) return
+  const key = TEXT_KEY.get(text)
+  if (clipsOn && key && URLS[key]) {
+    stopSpeak()
+    playClip(key).then((done) => { if (!done) speakTTS(text) })
+    return
+  }
+  speakTTS(text)
+}
+
+function speakTTS(text) {
   if (!ok() || !text) return
   try {
     const go = () => {
@@ -89,14 +137,14 @@ export function speak(text) {
 /** Prueba la voz y devuelve un diagnóstico legible */
 export function testVoice() {
   return new Promise((resolve) => {
-    if (!ok()) return resolve({ ok: false, msg: 'Este navegador no tiene voz (Web Speech). Prueba con Chrome.' })
+    if (!ok() && !(clipsOn && clipsAvailable())) return resolve({ ok: false, msg: 'Este navegador no tiene voz (Web Speech). Prueba con Chrome.' })
     pickVoice()
     const before = status.started
     status.error = ''
-    speak('¡Coach activado! Vamos a entrenar.')
+    speak(PHRASES.hello)
     setTimeout(() => {
-      const n = speechSynthesis.getVoices().length
-      if (status.started > before) resolve({ ok: true, msg: `Voz: ${voice ? `${voice.name} (${voice.lang})` : 'predeterminada'}` })
+      const n = ok() ? speechSynthesis.getVoices().length : 0
+      if (status.started > before) resolve({ ok: true, msg: `Voz: ${clipsOn && clipsAvailable() ? 'grabada (ElevenLabs)' : voice ? `${voice.name} (${voice.lang})` : 'predeterminada'}` })
       else resolve({
         ok: false,
         msg: status.error
@@ -108,8 +156,8 @@ export function testVoice() {
     }, 1800)
   })
 }
-export const stopSpeak = () => { if (ok()) try { speechSynthesis.cancel() } catch { /* nada */ } }
-export const isSpeaking = () => ok() && speechSynthesis.speaking
+export const stopSpeak = () => { stopClip(); if (ok()) try { speechSynthesis.cancel() } catch { /* nada */ } }
+export const isSpeaking = () => playing || (ok() && speechSynthesis.speaking)
 
 /** Bolsa aleatoria sin repeticiones seguidas */
 export function bag(list) {
