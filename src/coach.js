@@ -6,48 +6,39 @@ export const voiceSupported = () => ok() || clipsAvailable()
 
 export const PHRASES = {
   start: [
-    '¡VAMOOOS! ¡HOY NO SE NEGOCIA NADA, CAMPEÓN!',
-    '¡ENFÓCATE! ¡ESTA SERIE ES TUYA, NADIE TE LA QUITA!',
-    '¡PECHO ARRIBA, MIRADA AL FRENTE! ¡A DARLE!',
+    '¡Sin dolor no hay gloria! Agarra esa barra y ve a reclamar lo que es tuyo.',
+    '¡Hoy entrenamos hasta sudar sangre si hace falta, pero no damos ni un paso atrás!',
+    '¡El hierro se forja en el fuego y los guerreros en la tormenta! ¡A darle!',
+    '¡Deja el miedo afuera, aquí adentro solo manda tu voluntad!',
+    '¡Nadie dijo que fuera fácil; si cualquiera pudiera hacerlo, no tendría mérito!',
     '¡RESPIRA HONDO Y EMPUJA COMO SI TE DEBIERA DINERO!',
-    '¡A ROMPERLA! ¡DEMUÉSTRALES DE QUÉ ESTÁS HECHO!',
-    '¡CON TODO, CAMPEÓN! ¡QUE TIEMBLE LA BARRA!',
-    '¡ESTE ES TU MOMENTO! ¡NO TE ECHES PARA ATRÁS!',
-    '¡AGARRA ESA BARRA Y HAZLA PEDAZOS!',
   ],
   during: [
-    '¡CONTROLA LA BAJADA! ¡NADA DE TRAMPAS!',
-    '¡APRIETA ESE ABDOMEN! ¡TÚ PUEDES, CAMPEÓN!',
-    '¡DOS MÁS! ¡AHÍ ES DONDE SE CRECE!',
-    '¡NO TE RINDAS AHORA! ¡EMPÚJALA CON TODO!',
-    '¡CODOS FIRMES! ¡SIN REBOTAR, SIN MIEDO!',
-    '¡ASÍ, ASÍ! ¡ESA ES LA FUERZA DE UN CAMPEÓN!',
-    '¡EL DOLOR DE HOY ES EL MÚSCULO DE MAÑANA!',
-    '¡UNA MÁS! ¡DAME TODO LO QUE TIENES!',
-    '¡SIENTE EL MÚSCULO ARDER! ¡ESO ES CRECER!',
-    '¡TÚ MANDAS! ¡QUE NO MANDE LA BARRA!',
-    '¡NO PARES! ¡PARAR ES PARA LOS DÉBILES!',
-    '¡LEVÁNTATE! ¡LOS CAMPEONES NO SE QUEDAN ABAJO!',
-    '¡DALE, DALE, DALE! ¡NO TE ESCUCHO!',
-    '¡ESO NO ES NADA! ¡TÚ TIENES MÁS ADENTRO!',
-    '¡APRIETA LOS DIENTES! ¡EL DESCANSO LLEGA DESPUÉS!',
-    '¡MÁS FUERTE! ¡MÁS RÁPIDO! ¡SIN EXCUSAS!',
-    '¡ESTÁS A PUNTO DE ROMPERLO! ¡NO TE DETENGAS!',
-    '¡RESPIRA Y EMPUJA! ¡ERES MÁS FUERTE QUE ESTO!',
-    '¡CADA REPETICIÓN TE HACE MÁS GRANDE!',
-    '¡AGUANTA, GUERRERO! ¡AGUANTA UNA MÁS!',
+    '¡Sin dolor no hay gloria, aguanta ese fuego y saca dos más!',
+    '¡Que tiemblen los músculos, que queme el alma, pero esa barra no se rinde!',
+    '¡Sigue empujando hasta que sudes sangre, hoy no hay piedad!',
+    '¡El dolor es la debilidad abandonando tu cuerpo! ¡No te detengas!',
+    '¡Cuando sientas que mueres, apenas llevas la mitad de lo que eres capaz!',
+    '¡Donde otros sueltan y lloran, tú aprietas los dientes y conquistas!',
+    '¡Cada gota de sudor hoy es respeto y poder mañana!',
+    '¡No negocies con el cansancio! ¡Tú mandas sobre este cuerpo!',
+    '¡Conviértete en una máquina imparable! ¡Una repetición más, con todo!',
+    '¡El músculo crece cuando la mente se niega a morir! ¡Empuja!',
+    '¡Sin sacrificio no hay victoria, rompe tus propios límites ahora mismo!',
+    '¡Que arda cada fibra! ¡Hoy nos ganamos el rango a pulso!',
+    '¡Muere en la raya si es necesario, pero termina esta serie como un rey!',
   ],
   finish: [
-    '¡EXCELENTE SERIE! ¡SUELTA LA BARRA Y RESPIRA!',
-    '¡BRUTAL! ¡ASÍ SE TRABAJA, CAMPEÓN!',
-    '¡ESO FUE UNA BESTIA! ¡APROVECHA EL DESCANSO!',
-    '¡SERIE LISTA! ¡HIDRÁTATE Y PREPÁRATE!',
-    '¡ESO ES TRABAJO DE CAMPEÓN!',
-    '¡LO LOGRASTE! ¡UNA MENOS PARA LA GLORIA!',
-    '¡ASÍ SE HACE! ¡ERES UNA MÁQUINA!',
-    '¡RESPETO! ¡ESA SERIE FUE PURA FUERZA!',
+    '¡Victoria absoluta! Suelta el hierro, respira y siente el poder en tus venas.',
+    '¡Así se escribe la gloria! Toma aire, que la siguiente ronda será aún más brutal.',
+    '¡Sobreviviste al fuego! Recupera el aliento, el hierro te espera de vuelta.',
+    '¡Brutal! Hoy demostraste de qué pasta están hechos los verdaderos campeones.',
+    '¡Respira hondo y baja las pulsaciones; la guerra todavía no termina!',
   ],
-  rest: '¡TIEMPO! ¡PREPÁRATE PARA LA SIGUIENTE SERIE, CAMPEÓN!',
+  rest: [
+    '¡Se acabó la tregua! Vuelve a agarrar la barra y demuestra quién manda.',
+    '¡Arriba otra vez! Sin dolor no hay gloria, vamos a destruir la siguiente serie.',
+  ],
   ready: '¡PREPÁRATE, CAMPEÓN!',
   hello: '¡COACH ACTIVADO! ¡HOY SE ENTRENA COMO CAMPEÓN!',
 }
@@ -82,8 +73,8 @@ const FILES = import.meta.glob('./assets/voice/*.mp3', { eager: true, query: '?u
 const URLS = {}
 for (const [path, url] of Object.entries(FILES)) URLS[path.split('/').pop().replace('.mp3', '')] = url
 const TEXT_KEY = new Map()
-for (const g of ['start', 'during', 'finish']) PHRASES[g].forEach((tx, i) => TEXT_KEY.set(tx, `${g}-${i}`))
-TEXT_KEY.set(PHRASES.rest, 'rest'); TEXT_KEY.set(PHRASES.ready, 'ready'); TEXT_KEY.set(PHRASES.hello, 'hello')
+for (const g of ['start', 'during', 'finish', 'rest']) PHRASES[g].forEach((tx, i) => TEXT_KEY.set(tx, `${g}-${i}`))
+TEXT_KEY.set(PHRASES.ready, 'ready'); TEXT_KEY.set(PHRASES.hello, 'hello')
 export const clipsAvailable = () => Object.keys(URLS).length > 0
 const buffers = new Map()
 let src = null
@@ -184,3 +175,4 @@ export function bag(list) {
 export const nextStart = bag(PHRASES.start)
 export const nextDuring = bag(PHRASES.during)
 export const nextFinish = bag(PHRASES.finish)
+export const nextRest = bag(PHRASES.rest)

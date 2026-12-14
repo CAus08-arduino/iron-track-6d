@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plus, SkipForward, Timer } from 'lucide-react'
 import { buzz, tone } from '../utils'
-import { PHRASES, speak } from '../coach'
+import { nextRest, speak } from '../coach'
 
 async function notifyDone() {
   const opts = { body: 'Descanso terminado: ¡a por la siguiente serie!', tag: 'irontrack-rest', icon: './icon-192.png', vibrate: [200, 100, 200] }
@@ -47,7 +47,7 @@ export default function RestTimer({ timer, setTimer, notify, voice }) {
     if (!finished || fired.current === timer.id) return
     fired.current = timer.id
     tone(988, 0.4, 0.28); buzz([200, 100, 200])
-    if (voice) speak(PHRASES.rest)
+    if (voice) speak(nextRest())
     const t = setTimeout(() => setTimer(null), 3500)
     return () => clearTimeout(t)
   }, [finished, timer, setTimer])
