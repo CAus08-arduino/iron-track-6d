@@ -9,8 +9,8 @@ os.makedirs(out, exist_ok=True)
 phrases = json.load(open(os.path.join(here, 'phrases.json')))
 hdr = ['-H', f"xi-api-key: {os.environ['ELEVEN_API_KEY']}"] if os.environ.get('ELEVEN_API_KEY') else []
 for key, text in phrases.items():
-    body = json.dumps({'text': text, 'model_id': 'eleven_multilingual_v2', 'language_code': 'es',
-                       'voice_settings': {'stability': 0.4, 'similarity_boost': 0.8, 'style': 0.55, 'use_speaker_boost': True, 'speed': 1.05}})
+    body = json.dumps({'text': '[shouting] ' + text, 'model_id': 'eleven_v3',
+                       'voice_settings': {'stability': 0.0, 'similarity_boost': 0.8, 'style': 1.0, 'use_speaker_boost': True}})
     dest = os.path.join(out, key + '.mp3')
     r = subprocess.run(['curl', '-s', '-o', dest, '-w', '%{http_code}', '-X', 'POST',
         f'https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_64',
