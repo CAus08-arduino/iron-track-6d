@@ -6,6 +6,7 @@ import { defaultState, validateBackup } from '../store'
 import { dkey, fmtDate } from '../utils'
 import { cn } from '../ui'
 import { listVoices, testVoice } from '../coach'
+import logo from '../assets/logo.webp'
 
 function Toggle({ on, onChange, label, hint }) {
   return (
@@ -81,7 +82,8 @@ export default function Settings({ state, setState }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="pt-3 text-2xl font-black safe-t">Ajustes</h1>
+      <img src={logo} alt="IronTrack 6D · Sangre y Acero" className="mx-auto mt-3 h-44 w-44 mix-blend-lighten safe-t" />
+      <h1 className="text-2xl font-black">Ajustes</h1>
 
       <section className="space-y-4 rounded-2xl border border-line bg-card p-4">
         <h2 className="font-bold">Equipo</h2>
