@@ -14,6 +14,13 @@ function Stopwatch({ t0 }) {
   return <span className="tabular-nums">{String(Math.floor(s / 60)).padStart(2, '0')}:{String(s % 60).padStart(2, '0')}</span>
 }
 
+function Countdown({ t0, total }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 200); return () => clearInterval(i) }, [])
+  const left = Math.max(0, Math.ceil(total - (now - t0) / 1000))
+  return <span className="tabular-nums">{String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}</span>
+}
+
 /** Entrada numérica con botones − / + grandes (no hace falta abrir el teclado) */
 function Stepper({ label, value, placeholder, step, inputMode, onChange }) {
   const bump = (d) => {
@@ -43,7 +50,8 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
   const progress = shouldProgress(ex, prev)
   const suggested = progress ? Math.max(...prev.map((s) => num(s.kg))) + 2.5 : 0
   const workDone = sets.filter((s) => s.done && !isWarm(s)).length
-  const repLabel = t.mode === 'time' ? 'Seg' : 'Reps'
+  const repLabel = t.mode === 'time' ? 'Segundos' : t.mode === 'cycle' ? 'Ciclos' : 'Reps'
+  const timed = t.mode === 'time', cycle = t.mode === 'cycle'
   const complete = workDone >= ex.sets
   let wi = -1
 
@@ -117,12 +125,23 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
                         </motion.span>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Stepper label="Peso (kg)" value={s.kg} placeholder={ph ? String(ph.kg || '') : '0'} step={2.5} inputMode="decimal"
-                        onChange={(v) => onChange(i, { kg: v })} />
-                      <Stepper label={repLabel} value={s.reps} placeholder={ph ? String(ph.reps || '') : t.max ? String(t.max) : '0'} step={1} inputMode="numeric"
+                    {timed ? (
+                      <Stepper label="Segundos (objetivo)" value={s.reps !== '' ? s.reps : String(t.max)} placeholder={String(t.max)} step={5} inputMode="numeric"
                         onChange={(v) => onChange(i, { reps: v })} />
-                    </div>
+                    ) : cycle ? (
+                      <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+                        <Stepper label="Peso (kg)" value={s.kg} placeholder={ph ? String(ph.kg || '') : '0'} step={2.5} inputMode="decimal"
+                          onChange={(v) => onChange(i, { kg: v })} />
+                        <div className="grid h-14 place-items-center rounded-xl bg-neon/10 px-3 text-center text-sm font-black leading-tight text-neon">{t.max} {t.max === 1 ? 'ciclo' : 'ciclos'}<span className="text-[10px] font-bold text-zinc-400">fijo</span></div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Stepper label="Peso (kg)" value={s.kg} placeholder={ph ? String(ph.kg || '') : '0'} step={2.5} inputMode="decimal"
+                          onChange={(v) => onChange(i, { kg: v })} />
+                        <Stepper label={repLabel} value={s.reps} placeholder={ph ? String(ph.reps || '') : t.max ? String(t.max) : '0'} step={1} inputMode="numeric"
+                          onChange={(v) => onChange(i, { reps: v })} />
+                      </div>
+                    )}
                     {L?.phase === 'count' ? (
                       <div className="mt-2 flex items-center gap-2">
                         <div className="flex h-20 flex-1 items-center justify-center rounded-xl border-2 border-fire bg-fire/15">
@@ -137,8 +156,8 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
                       <div className="mt-2">
                         <div className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-bg py-2 text-fire">
                           <motion.span animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1, repeat: Infinity }} className="h-3 w-3 rounded-full bg-fire" />
-                          <span className="text-xs font-bold uppercase tracking-wider">Bajo tensión</span>
-                          <span className="text-4xl font-black"><Stopwatch t0={L.t0} /></span>
+                          <span className="text-xs font-bold uppercase tracking-wider">{L.target ? 'Aguanta' : 'Bajo tensión'}</span>
+                          <span className="text-4xl font-black">{L.target ? <Countdown t0={L.t0} total={L.target} /> : <Stopwatch t0={L.t0} />}</span>
                         </div>
                         <motion.button whileTap={{ scale: 0.97 }} onClick={onFinish} aria-label="Terminar serie"
                           className="flex h-16 w-full items-center justify-center gap-2 rounded-xl bg-fire text-xl font-black tracking-wide text-black">
@@ -174,10 +193,10 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, onChange,
                       </div>
                     )}
                     <div className="mt-2 flex gap-2">
-                      <motion.button whileTap={{ scale: 0.95 }} onClick={() => onBar(i)}
+                      {!timed && <motion.button whileTap={{ scale: 0.95 }} onClick={() => onBar(i)}
                         className="flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-fire/15 px-2 text-sm font-bold text-fire">
                         <Dumbbell size={16} /> Armar barra
-                      </motion.button>
+                      </motion.button>}
                       <select value={s.tech} onChange={(e) => onChange(i, { tech: e.target.value })} aria-label="Técnica"
                         className={cn('h-10 min-w-0 flex-1 rounded-lg border border-line bg-bg px-2 text-sm', warm ? 'text-yellow-400' : s.tech !== 'Normal' ? 'text-fire' : 'text-zinc-400')}>
                         {TECHNIQUES.map((x) => <option key={x}>{x}</option>)}

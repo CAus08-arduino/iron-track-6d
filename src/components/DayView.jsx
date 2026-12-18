@@ -49,8 +49,15 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     tone(660)
     later(() => { setLive((l) => l && { ...l, n: 2 }); tone(660) }, 1000)
     later(() => { setLive((l) => l && { ...l, n: 1 }); tone(660) }, 2000)
+    const tg = parseTarget(ex.reps)
+    const timed = tg.mode === 'time' ? tg.max : 0
     later(() => {
-      setLive((l) => l && { ...l, phase: 'run', t0: Date.now() })
+      setLive((l) => l && { ...l, phase: 'run', t0: Date.now(), target: timed })
+      if (timed) {
+        // Cuenta atrás de la serie por tiempo: pitidos en los últimos 3 s y fin automático
+        for (const k of [3, 2, 1]) if (timed > k) later(() => tone(660, 0.16, 0.22), (timed - k) * 1000)
+        later(() => { tone(988, 0.45, 0.28); finishRef.current?.(ex, i, timed) }, timed * 1000)
+      }
       tone(988, 0.45, 0.26); buzz([60, 40, 120])
       say(nextStart())
       // frases cada 8-10 s mientras dura la serie
@@ -61,9 +68,10 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
       loop()
     }, 3000)
   }
+  const finishRef = useRef(null)
   const cancelSet = () => { clearLive(); setLive(null) }
-  const finishSet = (ex, i) => {
-    const tut = live?.t0 ? Math.round((Date.now() - live.t0) / 1000) : 0
+  const finishSet = (ex, i, auto) => {
+    const tut = auto || (live?.t0 ? Math.round((Date.now() - live.t0) / 1000) : 0)
     clearLive(); setLive(null)
     toggle(ex, i, tut)
     say(nextFinish())
@@ -113,8 +121,12 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     const before = [...all.slice(0, i)].reverse().find((s) => s.done && (s.tech === 'Calentamiento') === warm)
     const ref = before || (warm ? null : prev[wi] || prev[prev.length - 1])
     const t = parseTarget(ex.reps)
-    const kg = cur.kg !== '' ? cur.kg : ref?.kg ?? ''
-    const reps = cur.reps !== '' ? cur.reps : ref?.reps ?? (t.max ? String(t.max) : '')
+    const kg = t.mode === 'time' ? '' : cur.kg !== '' ? cur.kg : ref?.kg ?? ''
+    // Tiempo -> segundos realmente aguantados (o el objetivo); ciclo -> el ciclo fijo; resto -> lo escrito, la serie anterior o el objetivo
+    const reps = cur.reps !== '' ? cur.reps
+      : t.mode === 'time' ? String(tut || t.max)
+      : t.mode === 'cycle' ? String(t.max)
+      : ref?.reps ?? (t.max ? String(t.max) : '')
     const pr = warm ? null : prCheck(sessions, ex.id, all.filter((_, k) => k !== i && all[k].done), kg, reps)
     patchDraft((d) => ({
       ...d, _start: d._start || Date.now(),
@@ -136,6 +148,8 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     buzz(10)
     changeSet(ex, i, { kg: String(ref.kg ?? ''), reps: String(ref.reps ?? ''), tech: ref.tech && ref.tech !== 'Calentamiento' ? ref.tech : all[i].tech })
   }
+
+  finishRef.current = finishSet
 
   const workDone = (e) => Math.min(e.sets, setsOf(e).filter((s) => s.done && s.tech !== 'Calentamiento').length)
   const totalSets = day.exercises.reduce((a, e) => a + e.sets, 0)

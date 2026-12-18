@@ -6,7 +6,15 @@ export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toS
 export function parseTarget(reps = '') {
   const s = String(reps).trim().toLowerCase()
   if (/fallo/.test(s)) return { mode: 'fail' }
-  if (/seg|s$/.test(s) && /^\d+/.test(s)) return { mode: 'time', min: parseInt(s, 10), max: parseInt(s, 10) }
+  // Tiempo: "40 seg", "45s", "1 min"
+  const tm = s.match(/^(\d+(?:[.,]\d+)?)\s*(seg(?:undos?)?|s|min(?:utos?)?)\.?$/)
+  if (tm) {
+    const n = Math.round(parseFloat(tm[1].replace(',', '.')) * (tm[2].startsWith('m') ? 60 : 1))
+    return { mode: 'time', min: n, max: n }
+  }
+  // Ciclos fijos: "1 ciclo", "2 ciclos" (cada serie = N ciclos, no se pregunta nada)
+  const cy = s.match(/^(\d+)\s*ciclos?$/)
+  if (cy) return { mode: 'cycle', min: +cy[1], max: +cy[1] }
   const r = s.match(/^(\d+)\s*[-–]\s*(\d+)$/)
   if (r) return { mode: 'reps', min: +r[1], max: +r[2] }
   if (/^\d+$/.test(s)) return { mode: 'reps', min: +s, max: +s }
@@ -27,7 +35,7 @@ export const fmtKg = (n) => (Math.round(n * 100) / 100).toString()
 export function formatPrev(sets, mode) {
   const s = sets.filter(isWork)
   if (!s.length) return null
-  const unit = mode === 'time' ? 's' : ''
+  const unit = mode === 'time' ? 's' : mode === 'cycle' ? ' ciclo' : ''
   const kgs = [...new Set(s.map((x) => num(x.kg)))]
   if (kgs.length === 1) {
     const k = kgs[0]
