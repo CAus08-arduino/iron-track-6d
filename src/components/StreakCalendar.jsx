@@ -33,7 +33,7 @@ export default function StreakCalendar({ state }) {
         <div className="font-bold">{MONTHS[first.getMonth()]} {first.getFullYear()}</div>
         <button aria-label="Mes siguiente" disabled={off >= 0} onClick={() => setOff((o) => o + 1)} className="grid h-10 w-10 place-items-center rounded-lg bg-card2 disabled:opacity-30"><ChevronRight size={20} /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase text-zinc-500">
+      <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase text-zinc-500">
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <div key={d}>{d}</div>)}
       </div>
       <div className="mt-1.5 grid grid-cols-7 gap-1.5">

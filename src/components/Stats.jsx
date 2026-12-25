@@ -6,7 +6,7 @@ import BodyWeight from './BodyWeight'
 import History from './History'
 import Records from './Records'
 import StreakCalendar from './StreakCalendar'
-import { dkey, fmtDate, fmtKg, isWork, num, sessionVolume, weekInfo, weekStart } from '../utils'
+import { dkey, fmtDate, fmtKg, isWork, num, parseTarget, sessionVolume, weekInfo, weekStart } from '../utils'
 
 const axis = { stroke: '#71717a', fontSize: 11 }
 const tip = { contentStyle: { background: '#18181b', border: '1px solid #2c2c33', borderRadius: 12, color: '#fafafa' }, cursor: { fill: '#ffffff10' } }
@@ -26,7 +26,7 @@ export default function Stats({ state, setState }) {
   const { sessions, routine, settings } = state
   const exercises = useMemo(() => routine.flatMap((d) => d.exercises.map((e) => ({ ...e, day: d.weekday }))), [routine])
   const [exId, setExId] = useState('')
-  const [metric, setMetric] = useState('kg')
+  const [metric, setMetric] = useState(0)
   const selId = exId || exercises.find((e) => sessions.some((s) => s.entries[e.id]))?.id || exercises[0]?.id
 
   const byWeek = useMemo(() => {
@@ -61,9 +61,16 @@ export default function Stats({ state, setState }) {
       kg: Math.max(0, ...sets.map((x) => num(x.kg))),
       vol: Math.round(sets.reduce((a, x) => a + num(x.kg) * num(x.reps), 0)),
       reps: sets.reduce((a, x) => a + num(x.reps), 0),
+      best: Math.max(0, ...sets.map((x) => num(x.reps))),
     }
   }).filter((p) => p.reps > 0), [sessions, selId])
 
+  // Sin peso (plancha, fondos...) se grafica la mejor marca en segundos o reps
+  const timed = parseTarget(exercises.find((e) => e.id === selId)?.reps).mode === 'time'
+  const noKg = timed || (series.length > 0 && series.every((p) => !p.kg))
+  const U = timed ? 's' : 'reps'
+  const metrics = noKg ? [['best', timed ? 'Mejor tiempo' : 'Más reps', U], ['reps', timed ? 'Tiempo total' : 'Reps totales', U]] : [['kg', 'Peso máx.', 'kg'], ['vol', 'Volumen', 'kg']]
+  const cur = metrics[metric]
   const totalVol = sessions.reduce((a, s) => a + sessionVolume(s), 0)
 
   return (
@@ -102,9 +109,9 @@ export default function Stats({ state, setState }) {
           {exercises.map((e) => <option key={e.id} value={e.id}>{e.day.slice(0, 3)} · {e.name}</option>)}
         </select>
         <div className="mb-3 grid grid-cols-2 gap-2">
-          {[['kg', 'Peso máx.'], ['vol', 'Volumen']].map(([k, l]) => (
-            <button key={k} onClick={() => setMetric(k)}
-              className={`h-11 rounded-xl font-bold ${metric === k ? 'bg-fire text-black' : 'bg-card2 text-zinc-300'}`}>{l}</button>
+          {metrics.map(([k, l], i) => (
+            <button key={k} onClick={() => setMetric(i)} aria-pressed={metric === i}
+              className={`h-11 rounded-xl font-bold ${metric === i ? 'bg-fire text-black' : 'bg-card2 text-zinc-300'}`}>{l}</button>
           ))}
         </div>
         {series.length ? (
@@ -114,8 +121,8 @@ export default function Stats({ state, setState }) {
                 <CartesianGrid stroke="#2c2c33" vertical={false} />
                 <XAxis dataKey="name" {...axis} tickLine={false} />
                 <YAxis {...axis} tickLine={false} axisLine={false} width={42} domain={['auto', 'auto']} />
-                <Tooltip {...tip} formatter={(v) => [metric === 'kg' ? `${fmtKg(v)} kg` : `${v} kg`, metric === 'kg' ? 'Peso máx.' : 'Volumen']} />
-                <Line type="monotone" dataKey={metric} stroke="#f97316" strokeWidth={3} dot={{ r: 4, fill: '#f97316' }} />
+                <Tooltip {...tip} formatter={(v) => [`${fmtKg(v)} ${cur[2]}`, cur[1]]} />
+                <Line type="monotone" dataKey={cur[0]} stroke="#f97316" strokeWidth={3} dot={{ r: 4, fill: '#f97316' }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

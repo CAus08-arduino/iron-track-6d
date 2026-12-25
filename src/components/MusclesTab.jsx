@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Dumbbell, Trophy } from 'lucide-react'
 import BodyMap from './BodyMap'
 import { Badge, Card, cn } from '../ui'
-import { MUSCLES, MUSCLE_IDS, dayMuscles, exerciseRecord, musclesFor, weekMuscleLoad } from '../muscles'
-import { fmtKg } from '../utils'
+import { MUSCLES, MUSCLE_IDS, dayMuscles, musclesFor, weekMuscleLoad } from '../muscles'
+import { bestRecords, fmtMark, parseTarget } from '../utils'
 
 export const dayStates = (day) => {
   const dm = dayMuscles(day)
@@ -27,10 +27,11 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
 
   const related = useMemo(() => {
     if (!sel) return []
+    const best = bestRecords(sessions)
     return routine.flatMap((d) => d.exercises.map((ex) => {
       const m = musclesFor(ex)
       const role = m.primary.includes(sel) ? 'Principal' : m.secondary.includes(sel) ? 'Secundario' : null
-      return role && { ex, role, day: d, record: exerciseRecord(sessions, ex.id) }
+      return role && { ex, role, day: d, record: best[ex.id] }
     })).filter(Boolean).sort((a, b) => (a.role === 'Principal' ? 0 : 1) - (b.role === 'Principal' ? 0 : 1))
   }, [sel, routine, sessions])
 
@@ -45,9 +46,9 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
       </div>
       {day && (
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-          {routine.map((d, i) => (
+          {routine.map((d) => (
             <button key={d.id} onClick={() => setMapDay(d.id)}
-              className={cn('h-12 min-w-12 shrink-0 rounded-xl px-3 font-black', d.id === day.id ? 'bg-fire text-black' : 'bg-card text-zinc-300')}>D{i + 1}</button>
+              className={cn('h-12 min-w-12 shrink-0 rounded-xl px-3 font-black', d.id === day.id ? 'bg-fire text-black' : 'bg-card text-zinc-300')}>{d.weekday.slice(0, 3)}</button>
           ))}
         </div>
       )}
@@ -96,8 +97,8 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="flex items-center justify-end gap-1 text-[10px] uppercase text-zinc-500"><Trophy size={11} /> Récord</div>
-                        <div className="text-lg font-black tabular-nums">{record ? `${fmtKg(record)} kg` : '—'}</div>
+                        <div className="flex items-center justify-end gap-1 text-[11px] uppercase text-zinc-500"><Trophy size={11} /> Récord</div>
+                        <div className="font-black tabular-nums">{record ? fmtMark(record.kg, record.reps, parseTarget(ex.reps).mode) : '—'}</div>
                       </div>
                     </li>
                   ))}

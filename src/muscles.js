@@ -74,9 +74,3 @@ export function weekMuscleLoad(sessions, routine) {
   }
   return load
 }
-
-export function exerciseRecord(sessions, exId) {
-  let best = 0
-  for (const s of sessions) for (const x of s.entries[exId] || []) if (isWork(x)) best = Math.max(best, num(x.kg))
-  return best
-}

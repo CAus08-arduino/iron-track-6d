@@ -1,12 +1,13 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Award, Flame, Lock, Medal, Trophy } from 'lucide-react'
+import { Award, ChevronDown, Flame, Lock, Medal, Trophy } from 'lucide-react'
 import RankArt from './RankArt'
 import { Badge, Card, cn } from '../ui'
 import { RANKS, computeRank, countPRs, fmtDate, rankRange, totalSets, weekInfo } from '../utils'
 
 function Bar({ pct }) {
   return (
-    <div className="h-3 overflow-hidden rounded-full bg-bg">
+    <div className="h-2 overflow-hidden rounded-full bg-bg">
       <motion.div className="h-full rounded-full bg-gradient-to-r from-neon to-lime-300" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
     </div>
   )
@@ -15,18 +16,18 @@ function Bar({ pct }) {
 function WeekDots({ routine, days }) {
   return (
     <div className="flex gap-1.5">
-      {routine.map((d, i) => (
+      {routine.map((d) => (
         <div key={d.id} title={d.weekday}
-          className={cn('grid h-8 flex-1 place-items-center rounded-lg text-xs font-black', days.includes(d.id) ? 'bg-neon text-black' : 'bg-bg text-zinc-500')}>D{i + 1}</div>
+          className={cn('grid h-8 flex-1 place-items-center rounded-lg text-xs font-black', days.includes(d.id) ? 'bg-neon text-black' : 'bg-bg text-zinc-500')}>{d.weekday.slice(0, 3)}</div>
       ))}
     </div>
   )
 }
 
-const WeekBadge = ({ perfect }) =>
+const WeekBadge = ({ perfect, n }) =>
   perfect ? (
     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }}>
-      <Badge className="bg-yellow-400/15 text-yellow-300 ring-1 ring-yellow-400/50"><Medal size={14} /> Semana completa 6/6</Badge>
+      <Badge className="bg-yellow-400/15 text-yellow-300 ring-1 ring-yellow-400/50"><Medal size={14} /> Semana completa {n}/{n}</Badge>
     </motion.div>
   ) : null
 
@@ -34,26 +35,23 @@ export default function RankCard({ state, compact = false }) {
   const { sessions, routine, settings, achievements = [] } = state
   const r = computeRank(sessions.length)
   const w = weekInfo(sessions, routine, settings.weekMin)
+  const [showRanks, setShowRanks] = useState(false)
   const next = r.max ? '¡Rango máximo alcanzado!' : `${r.toNext} entrenamiento${r.toNext === 1 ? '' : 's'} para ${r.nextName}`
 
   if (compact) {
     return (
-      <Card className="mb-4 p-3">
-        <div className="flex items-center gap-3">
-          <RankArt level={r.level} size={72} className="shrink-0 rounded-xl ring-1 ring-neon/30" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate font-black leading-tight">{r.name}</span>
-              <span className="shrink-0 text-xs font-bold text-neon">Rango {r.level}/7</span>
-            </div>
-            <div className="my-1.5"><Bar pct={r.pct} /></div>
-            <div className="text-xs text-zinc-400">{r.workouts} entrenos · {next}</div>
+      <Card className="flex items-center gap-3 p-2.5">
+        <RankArt level={r.level} size={56} className="shrink-0 rounded-xl ring-1 ring-neon/30" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-sm font-black leading-tight">{r.name}</span>
+            <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-fire"><Flame size={13} /> {w.streak} sem</span>
           </div>
-        </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <Badge className="bg-fire/15 text-fire"><Flame size={14} /> Racha {w.streak} sem</Badge>
-          <WeekBadge perfect={w.perfectNow} />
-          {!w.perfectNow && <span className="text-xs text-zinc-500">{w.thisDays.length}/{routine.length} días esta semana</span>}
+          <div className="my-1.5"><Bar pct={r.pct} /></div>
+          <div className="flex justify-between gap-2 text-xs text-zinc-400">
+            <span className="truncate">{r.max ? '¡Rango máximo!' : `Faltan ${r.toNext} para subir`}</span>
+            <span className={cn('shrink-0', w.perfectNow && 'font-bold text-yellow-300')}>{w.thisDays.length}/{routine.length} esta semana</span>
+          </div>
         </div>
       </Card>
     )
@@ -68,11 +66,11 @@ export default function RankCard({ state, compact = false }) {
           <div className="mt-1 text-center text-2xl font-black">{r.name}</div>
         </div>
         <div className="mt-3"><Bar pct={r.pct} /></div>
-        <div className="mt-1 flex justify-between text-xs text-zinc-400"><span>{r.workouts} entrenamientos</span><span>{next}</span></div>
+        <div className="mt-1 flex justify-between gap-3 text-xs text-zinc-400"><span className="shrink-0">{r.workouts} entrenos</span><span className="text-right">{next}</span></div>
 
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-          {[[totalSets(sessions), 'Series totales'], [countPRs(sessions), 'Récords PR'], [w.perfectWeeks, 'Semanas 6/6']].map(([v, l]) => (
-            <div key={l} className="rounded-xl bg-bg py-2.5"><div className="text-2xl font-black tabular-nums">{v}</div><div className="text-[10px] uppercase tracking-wider text-zinc-400">{l}</div></div>
+          {[[totalSets(sessions), 'Series totales'], [countPRs(sessions), 'Récords PR'], [w.perfectWeeks, `Semanas ${routine.length}/${routine.length}`]].map(([v, l]) => (
+            <div key={l} className="rounded-xl bg-bg py-2.5"><div className="text-2xl font-black tabular-nums">{v}</div><div className="text-[11px] uppercase tracking-wider text-zinc-400">{l}</div></div>
           ))}
         </div>
 
@@ -82,13 +80,16 @@ export default function RankCard({ state, compact = false }) {
             <Badge className="bg-fire/15 text-fire"><Flame size={14} /> Racha {w.streak} sem</Badge>
           </div>
           <WeekDots routine={routine} days={w.thisDays} />
-          <div className="mt-2"><WeekBadge perfect={w.perfectNow} /></div>
+          <div className="mt-2"><WeekBadge perfect={w.perfectNow} n={routine.length} /></div>
         </div>
       </Card>
 
       <Card className="p-4">
-        <h2 className="mb-3 flex items-center gap-2 font-bold"><Trophy size={18} className="text-fire" /> Rangos</h2>
-        <div className="space-y-2">
+        <button onClick={() => setShowRanks((v) => !v)} aria-expanded={showRanks} className="-my-2 flex h-12 w-full items-center gap-2 text-left font-bold">
+          <Trophy size={18} className="text-fire" /><span className="flex-1">Los {RANKS.length} rangos</span>
+          <ChevronDown size={20} className={cn('text-zinc-400 transition-transform', showRanks && 'rotate-180')} />
+        </button>
+        {showRanks && <div className="mt-3 space-y-2">
           {RANKS.map((x, i) => {
             const got = i < r.level
             return (
@@ -104,7 +105,7 @@ export default function RankCard({ state, compact = false }) {
               </div>
             )
           })}
-        </div>
+        </div>}
       </Card>
 
       <Card className="p-4">
@@ -115,7 +116,7 @@ export default function RankCard({ state, compact = false }) {
               <li key={a.id || i} className="flex items-center gap-3 rounded-xl bg-bg p-3">
                 {a.type === 'rank' ? <Trophy className="text-yellow-400" size={22} /> : <Medal className="text-neon" size={22} />}
                 <div className="flex-1">
-                  <div className="text-sm font-bold">{a.type === 'rank' ? `Rango desbloqueado: ${a.name}` : 'Semana completa: 6 de 6 días'}</div>
+                  <div className="text-sm font-bold">{a.type === 'rank' ? `Rango desbloqueado: ${a.name}` : `Semana completa: ${a.days || 6} de ${a.days || 6} días`}</div>
                   <div className="text-xs text-zinc-500">{fmtDate(a.date)}</div>
                 </div>
               </li>

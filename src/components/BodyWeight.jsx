@@ -42,12 +42,12 @@ export default function BodyWeight({ state, setState }) {
     <Card className="p-4">
       <h2 className="mb-1 flex items-center gap-2 font-bold"><Ruler size={18} className="text-fire" /> Medidas corporales</h2>
       <p className="mb-3 text-xs text-zinc-400">
-        {days === null ? 'Mídete cada semana o cada quincena para ver tu tendencia.' : days >= 14 ? `Última medida hace ${days} días: toca medirte.` : `Última medida hace ${days === 0 ? 'hoy' : `${days} d`}. Próxima: en 1-2 semanas.`}
+        {days === null ? 'Mídete cada semana o cada quincena para ver tu tendencia.' : days >= 14 ? `Última medida hace ${days} días: toca medirte.` : `Última medida ${days <= 0 ? 'hoy' : `hace ${days} d`}. Próxima: en 1-2 semanas.`}
       </p>
       <div className="grid grid-cols-2 gap-2">
         {FIELDS.map(([k, l, u]) => (
           <label key={k} className="block">
-            <span className="block text-center text-[10px] uppercase tracking-wider text-zinc-500">{l} ({u})</span>
+            <span className="block text-center text-[11px] uppercase tracking-wider text-zinc-500">{l} ({u})</span>
             <input type="number" inputMode="decimal" step="0.1" value={vals[k]} placeholder={last && last[k] ? String(last[k]) : '0'}
               onChange={(e) => setVals((v) => ({ ...v, [k]: e.target.value }))}
               className="h-14 w-full rounded-xl border border-line bg-bg px-3 text-center text-xl font-black outline-none focus:border-neon placeholder:font-semibold placeholder:text-zinc-600" />
@@ -65,8 +65,8 @@ export default function BodyWeight({ state, setState }) {
 
       {points.length > 0 && (
         <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-          <div className="rounded-xl bg-bg py-2.5"><div className="text-2xl font-black tabular-nums">{fmtKg(num(points[points.length - 1][metric]))} <span className="text-sm text-zinc-400">{unit}</span></div><div className="text-[10px] uppercase tracking-wider text-zinc-400">{label} actual</div></div>
-          <div className="rounded-xl bg-bg py-2.5"><div className="text-2xl font-black tabular-nums">{delta === null ? '—' : `${delta > 0 ? '+' : ''}${fmtKg(Math.round(delta * 10) / 10)}`}</div><div className="text-[10px] uppercase tracking-wider text-zinc-400">Cambio total ({unit})</div></div>
+          <div className="rounded-xl bg-bg py-2.5"><div className="text-2xl font-black tabular-nums">{fmtKg(num(points[points.length - 1][metric]))} <span className="text-sm text-zinc-400">{unit}</span></div><div className="text-[11px] uppercase tracking-wider text-zinc-400">{label} actual</div></div>
+          <div className="rounded-xl bg-bg py-2.5"><div className="text-2xl font-black tabular-nums">{delta === null ? '—' : `${delta > 0 ? '+' : ''}${fmtKg(Math.round(delta * 10) / 10)}`}</div><div className="text-[11px] uppercase tracking-wider text-zinc-400">Cambio total ({unit})</div></div>
         </div>
       )}
 

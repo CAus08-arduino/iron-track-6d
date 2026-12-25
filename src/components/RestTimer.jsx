@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus, SkipForward, Timer } from 'lucide-react'
+import { SkipForward, Timer } from 'lucide-react'
 import { buzz, tone } from '../utils'
 import { nextRest, speak } from '../coach'
 
@@ -59,23 +59,24 @@ export default function RestTimer({ timer, setTimer, notify, voice }) {
 
   return (
     <div className="fixed left-0 right-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 pop">
-      <div className={`mx-auto max-w-xl overflow-hidden rounded-2xl border shadow-2xl shadow-black/60 ${finished ? 'border-neon bg-neon/15' : 'border-fire/60 bg-card'}`}>
+      <div role="timer" className={`mx-auto max-w-xl overflow-hidden rounded-2xl border shadow-2xl shadow-black/60 ${finished ? 'border-neon bg-neon/15' : 'border-fire/60 bg-card'}`}>
         <div className="h-1.5 bg-line"><div className={`h-full transition-all duration-200 ${finished ? 'bg-neon' : 'bg-fire'}`} style={{ width: `${pct}%` }} /></div>
         <div className="flex items-center gap-3 p-3">
-          <Timer className={finished ? 'text-neon' : 'text-fire'} size={26} />
-          <div className="flex-1">
-            <div className="text-xs uppercase tracking-wider text-zinc-400">{finished ? '¡A por la siguiente serie!' : 'Descanso'}</div>
-            <div className={`text-4xl font-black tabular-nums leading-none ${finished ? 'text-neon' : 'text-white'}`}>{mm}:{ss}</div>
+          <Timer className={`hidden shrink-0 min-[360px]:block ${finished ? 'text-neon' : 'text-fire'}`} size={26} />
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold text-zinc-400">{finished ? '¡A por la siguiente!' : 'Descanso'}</div>
+            <div className={`text-3xl min-[360px]:text-4xl font-black tabular-nums leading-none ${finished ? 'text-neon' : 'text-white'}`}>{mm}:{ss}</div>
           </div>
           {!finished && (
             <button onClick={() => setTimer({ ...timer, end: timer.end + 15000, total: timer.total + 15000 })}
-              className="h-14 min-w-16 rounded-xl bg-card2 px-3 font-bold active:scale-95 flex items-center gap-1"><Plus size={16} />15s</button>
+              className="h-14 min-w-16 rounded-xl bg-card2 px-3 font-bold active:scale-95 flex items-center gap-1">+15 s</button>
           )}
           <button onClick={() => setTimer(null)}
             className="h-14 min-w-16 rounded-xl bg-fire px-3 font-bold text-black active:scale-95 flex items-center gap-1">
             <SkipForward size={18} />{finished ? 'Ok' : 'Saltar'}
           </button>
         </div>
+        {timer.next && <div className="truncate border-t border-line bg-bg/40 px-3 py-2 text-sm text-zinc-300">Sigue: <b className="text-white">{timer.next}</b></div>}
       </div>
     </div>
   )

@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useBack } from './back'
 
 export const cn = (...a) => a.filter(Boolean).join(' ')
 
@@ -27,10 +29,17 @@ export function Badge({ className, ...p }) {
 
 /** Hoja inferior animada. Se renderiza siempre; `open` controla la entrada/salida */
 export function Sheet({ open, onClose, children }) {
+  useBack(open, onClose)
+  // La página de detrás no se desplaza mientras hay una hoja abierta
+  useEffect(() => {
+    if (!open) return
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [open])
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-end bg-black/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div data-noswipe role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end bg-black/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
             className="safe-b mx-auto max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border-t border-line bg-card p-5 shadow-2xl"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}

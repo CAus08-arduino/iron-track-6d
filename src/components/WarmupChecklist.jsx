@@ -15,12 +15,12 @@ export default function WarmupChecklist({ checked = [], onToggle }) {
   const [open, setOpen] = useState(false)
   const done = ITEMS.filter((_, i) => checked[i]).length
   return (
-    <Card data-noswipe className={cn('mb-4 overflow-hidden', done === ITEMS.length && 'border-neon/50')}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex h-16 w-full items-center gap-3 px-4 text-left">
+    <Card data-noswipe className={cn('overflow-hidden', done === ITEMS.length && 'border-neon/50')}>
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex h-14 w-full items-center gap-3 px-3 text-left">
         <span className="grid h-10 w-10 place-items-center rounded-xl bg-yellow-400/15 text-yellow-400"><Flame size={22} /></span>
         <span className="flex-1">
-          <span className="block font-bold">Calentamiento rápido (3 min)</span>
-          <span className="text-xs text-zinc-400">{done}/{ITEMS.length} completado</span>
+          <span className="block text-sm font-bold">Calentamiento, 3 min</span>
+          <span className="text-xs text-zinc-400">{done === ITEMS.length ? 'Listo' : `${done} de ${ITEMS.length}`}</span>
         </span>
         <motion.span animate={{ rotate: open ? 180 : 0 }}><ChevronDown size={20} /></motion.span>
       </button>

@@ -90,22 +90,6 @@ export function unlockAudio() {
     if (ctx.state === 'suspended') ctx.resume()
   } catch { /* sin audio */ }
 }
-export function beep(times = 3) {
-  try {
-    unlockAudio()
-    for (let i = 0; i < times; i++) {
-      const o = ctx.createOscillator(), g = ctx.createGain()
-      o.type = 'sine'; o.frequency.value = 880
-      const t = ctx.currentTime + i * 0.25
-      g.gain.setValueAtTime(0.0001, t)
-      g.gain.exponentialRampToValueAtTime(0.25, t + 0.02)
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18)
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.2)
-    }
-  } catch { /* sin audio */ }
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300])
-}
-
 // ---- Rangos ----
 export const RANKS = [
   { name: 'Novato de Hierro', min: 0 },
@@ -140,16 +124,19 @@ export function totalSets(sessions) {
   return n
 }
 
-/** Récords de sobrecarga progresiva: veces que se superó el peso máximo previo de un ejercicio */
+/** Récords batidos en todo el historial, con la misma regla que el aviso de "NUEVO PR" */
 export function countPRs(sessions) {
-  const best = {}
+  const pool = {}
   let prs = 0
   for (const s of sessions) {
     for (const [id, sets] of Object.entries(s.entries)) {
-      const m = Math.max(0, ...sets.filter(isWork).map((x) => num(x.kg)))
-      if (m <= 0) continue
-      if (best[id] && m > best[id]) prs++
-      best[id] = Math.max(best[id] || 0, m)
+      const before = pool[id]
+      const today = []
+      for (const x of sets.filter(isWork)) {
+        if (before && beats([...before, ...today], x.kg, x.reps)) prs++
+        today.push(x)
+      }
+      if (today.length) pool[id] = [...(before || []), ...today]
     }
   }
   return prs
@@ -194,23 +181,48 @@ export function celebrate(small = false) {
   }, 250)
 }
 
+/** ¿Supera a las series de `pool`? Más peso, o más reps (o segundos) con el mismo peso */
+function beats(pool, kg, reps) {
+  const k = num(kg), r = num(reps)
+  if (r <= 0) return null
+  if (k > Math.max(...pool.map((x) => num(x.kg)))) return 'peso'
+  const same = pool.filter((x) => num(x.kg) === k).map((x) => num(x.reps))
+  return same.length && r > Math.max(...same) ? 'reps' : null
+}
+
 /**
- * ¿Esta serie supera mi mejor marca? (mayor peso, o más reps con un peso ya usado)
- * `extra` = series ya completadas hoy en el mismo ejercicio. Sin historial no hay PR.
+ * ¿Esta serie supera mi mejor marca? `extra` = series ya completadas hoy en el mismo ejercicio.
+ * Sin historial no hay PR.
  */
 export function prCheck(sessions, exId, extra, kg, reps) {
   const hist = sessions.flatMap((s) => (s.entries[exId] || []).filter(isWork))
-  if (!hist.length) return null
-  const pool = [...hist, ...extra.filter(isWork)]
+  return hist.length ? beats([...hist, ...extra.filter(isWork)], kg, reps) : null
+}
+
+/** Marca legible según el tipo de ejercicio: "40 s", "12 reps", "42.5 kg × 8" */
+export function fmtMark(kg, reps, mode) {
   const k = num(kg), r = num(reps)
-  if (k <= 0 && r <= 0) return null
-  const bestKg = Math.max(...pool.map((x) => num(x.kg)))
-  if (k > bestKg) return 'peso'
-  if (k > 0) {
-    const same = pool.filter((x) => num(x.kg) === k).map((x) => num(x.reps))
-    if (same.length && r > Math.max(...same)) return 'reps'
+  if (mode === 'time') return `${r} s`
+  const what = mode === 'cycle' ? `${r} ${r === 1 ? 'ciclo' : 'ciclos'}` : k ? `${r}` : `${r} reps`
+  return k ? `${fmtKg(k)} kg × ${what}` : what
+}
+
+/**
+ * Valores que se guardarán si el usuario no escribe nada (son los que se ven en gris):
+ * la serie anterior de hoy, la misma serie de la última sesión o el objetivo.
+ */
+export function setDefaults(ex, sets, i, prev) {
+  const t = parseTarget(ex.reps)
+  if (t.mode === 'time') return { kg: '', reps: String(t.max) }
+  const isW = (s) => s.tech === 'Calentamiento'
+  const warm = isW(sets[i])
+  const before = sets.slice(0, i).reverse().find((s) => s.done && isW(s) === warm)
+  const wi = sets.slice(0, i).filter((s) => !isW(s)).length
+  const ref = before || (warm ? null : prev?.[wi] || prev?.[prev.length - 1])
+  return {
+    kg: String(ref?.kg ?? ''),
+    reps: t.mode === 'cycle' ? String(t.max) : String(ref?.reps || t.max || ''),
   }
-  return null
 }
 
 export const fmtDuration = (ms) => {

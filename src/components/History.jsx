@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { History as HistoryIcon, Trash2, X } from 'lucide-react'
 import { Badge, Button, Card, Sheet, cn } from '../ui'
 import { askConfirm } from '../dialog'
-import { fmtKg, isWork, num, sessionVolume } from '../utils'
+import { dkey, fmtKg, isWork, parseTarget, sessionVolume } from '../utils'
 
 const dayLabel = (iso) => new Date(iso).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })
 
@@ -11,7 +11,7 @@ function SessionEditor({ session, routine, onSave, onDelete, onClose }) {
   const exs = Object.fromEntries(routine.flatMap((d) => d.exercises).map((e) => [e.id, e]))
   const day = routine.find((d) => d.id === s.dayId)
   const patch = (exId, i, p) => setS((v) => ({ ...v, entries: { ...v.entries, [exId]: v.entries[exId].map((x, k) => (k === i ? { ...x, ...p } : x)) } }))
-  const dateVal = new Date(s.date).toISOString().slice(0, 10)
+  const dateVal = dkey(new Date(s.date))
 
   return (
     <div>
@@ -36,7 +36,7 @@ function SessionEditor({ session, routine, onSave, onDelete, onClose }) {
                   <span className="w-5 text-center text-xs font-black text-zinc-500">{i + 1}</span>
                   <input type="number" inputMode="decimal" value={x.kg} placeholder="kg" onChange={(e) => patch(exId, i, { kg: e.target.value })}
                     className="h-11 w-full min-w-0 rounded-lg border border-line bg-card text-center font-bold outline-none focus:border-neon" />
-                  <input type="number" inputMode="numeric" value={x.reps} placeholder="reps" onChange={(e) => patch(exId, i, { reps: e.target.value })}
+                  <input type="number" inputMode="numeric" value={x.reps} placeholder={{ time: 'seg', cycle: 'ciclos' }[parseTarget(exs[exId]?.reps).mode] || 'reps'} onChange={(e) => patch(exId, i, { reps: e.target.value })}
                     className="h-11 w-full min-w-0 rounded-lg border border-line bg-card text-center font-bold outline-none focus:border-neon" />
                   <button onClick={() => patch(exId, i, { done: !x.done })} aria-pressed={x.done}
                     className={cn('h-11 shrink-0 rounded-lg px-3 text-xs font-black', x.done ? 'bg-neon text-black' : 'bg-card2 text-zinc-400')}>{x.done ? 'Hecha' : 'No'}</button>

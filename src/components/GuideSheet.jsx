@@ -86,7 +86,7 @@ export default function GuideSheet({ ex, onClose }) {
               {['front', 'back'].map((v) => (
                 <div key={v} className="flex flex-col items-center">
                   <BodyMap view={v} states={states} width={118} />
-                  <span className="mt-1 text-[10px] font-black uppercase tracking-[0.25em] text-zinc-500">{v === 'front' ? 'Frente' : 'Espalda'}</span>
+                  <span className="mt-1 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-500">{v === 'front' ? 'Frente' : 'Espalda'}</span>
                 </div>
               ))}
             </div>

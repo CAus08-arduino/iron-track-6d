@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBack } from './back'
 
 let open = null
 /** Sustituto de confirm(): devuelve una promesa<boolean> */
@@ -11,10 +12,11 @@ export const notify = (message) =>
 export function DialogHost() {
   const [d, setD] = useState(null)
   useEffect(() => { open = setD; return () => { open = null } }, [])
+  const close = (v) => { d?.resolve(v); setD(null) }
+  useBack(!!d, () => close(false))
   if (!d) return null
-  const close = (v) => { d.resolve(v); setD(null) }
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/75 p-5" onClick={() => close(false)}>
+    <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-[60] grid place-items-center bg-black/75 p-5" onClick={() => close(false)}>
       <div className="pop w-full max-w-sm rounded-2xl border border-line bg-card p-5" onClick={(e) => e.stopPropagation()}>
         <p className="text-base leading-relaxed">{d.message}</p>
         <div className="mt-5 flex gap-3">

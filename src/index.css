@@ -17,7 +17,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
-input, select, button { font: inherit; }
+@layer base { input, select, textarea, button { font: inherit; } }
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type=number] { -moz-appearance: textfield; }
@@ -27,3 +27,10 @@ input[type=number] { -moz-appearance: textfield; }
 .pop { animation: pop .15s ease-out; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--color-neon); outline-offset: 2px; }
+button { touch-action: manipulation; }
+/* Serie en curso: el halo late solo con opacidad, sin repintar toda la tarjeta */
+.live-glow { position: relative; }
+.live-glow::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 22px #f97316aa; pointer-events: none; animation: glow 1.4s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .15 } }
+@media (prefers-reduced-motion: reduce) { .live-glow::after, .pop { animation: none } }
