@@ -9,8 +9,8 @@ import Records from './Records'
 import StreakCalendar from './StreakCalendar'
 import { dkey, fmtDate, fmtKg, fmtMark, isWork, num, parseTarget, sessionVolume, trends, weekInfo, weekStart } from '../utils'
 
-const axis = { stroke: '#71717a', fontSize: 11 }
-const tip = { contentStyle: { background: '#18181b', border: '1px solid #2c2c33', borderRadius: 12, color: '#fafafa' }, cursor: { fill: '#ffffff10' } }
+const axis = { stroke: '#aa9f94', fontSize: 11 }
+const tip = { contentStyle: { background: '#1d1a18', border: '1px solid #3b3430', borderRadius: 12, color: '#f6f0e8' }, cursor: { fill: '#ffffff10' } }
 
 const VIEWS = [['sum', 'Resumen'], ['rec', 'Récords'], ['body', 'Cuerpo'], ['hist', 'Historial']]
 const pick = (on) => cn('h-11 rounded-lg text-sm font-bold transition-colors', on ? 'bg-zinc-100 text-black' : 'text-zinc-300')
@@ -22,7 +22,7 @@ function Improving({ sessions, routine, onPick }) {
   const up = list.filter((x) => x.dir > 0).length
   if (!list.length) return (
     <Card className="p-4">
-      <h2 className="text-lg font-black">¿Estoy mejorando?</h2>
+      <h2 className="cast text-xl">¿Estoy mejorando?</h2>
       <p className="mt-1 text-sm text-zinc-300">Repite un ejercicio en dos sesiones y aquí verás si subes de peso o de reps.</p>
     </Card>
   )
@@ -33,7 +33,7 @@ function Improving({ sessions, routine, onPick }) {
   }
   return (
     <Card className="p-4">
-      <h2 className="text-lg font-black leading-snug">{up ? `Sí: subiste en ${up} de ${list.length} ${list.length === 1 ? 'ejercicio' : 'ejercicios'}` : 'Esta vez no subiste marcas'}</h2>
+      <h2 className="cast text-xl leading-tight">{up ? `Sí: subiste en ${up} de ${list.length} ${list.length === 1 ? 'ejercicio' : 'ejercicios'}` : 'Esta vez no subiste marcas'}</h2>
       <p className="mt-0.5 text-sm text-zinc-400">Tu última sesión de cada uno, comparada con la anterior.</p>
       <ul className="mt-3 divide-y divide-line border-t border-line">
         {(all ? list : list.slice(0, 5)).map((x) => (
@@ -139,11 +139,11 @@ export default function Stats({ state, setState }) {
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={series}>
-                <CartesianGrid stroke="#2c2c33" vertical={false} />
+                <CartesianGrid stroke="#3b3430" vertical={false} />
                 <XAxis dataKey="name" {...axis} tickLine={false} />
                 <YAxis {...axis} tickLine={false} axisLine={false} width={42} domain={['auto', 'auto']} />
                 <Tooltip {...tip} formatter={(v) => [`${fmtKg(v)} ${cur[2]}`, cur[1]]} />
-                <Line type="monotone" dataKey={cur[0]} stroke="#e4e4e7" strokeWidth={3} dot={{ r: 4, fill: '#e4e4e7' }} activeDot={{ r: 6, fill: '#22c55e' }} />
+                <Line type="monotone" dataKey={cur[0]} stroke="#e6ded4" strokeWidth={3} dot={{ r: 4, fill: '#e6ded4' }} activeDot={{ r: 6, fill: '#62c48f' }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -154,11 +154,11 @@ export default function Stats({ state, setState }) {
         <div className="h-48">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={weekly}>
-              <CartesianGrid stroke="#2c2c33" vertical={false} />
+              <CartesianGrid stroke="#3b3430" vertical={false} />
               <XAxis dataKey="name" {...axis} tickLine={false} />
               <YAxis {...axis} tickLine={false} axisLine={false} width={42} />
               <Tooltip {...tip} formatter={(v) => [`${v.toLocaleString('es-ES')} kg`, 'Levantado']} />
-              <Bar dataKey="vol" radius={[6, 6, 0, 0]}>{weekly.map((x, i) => <Cell key={x.name} fill={i === weekly.length - 1 ? '#22c55e' : '#71717a'} />)}</Bar>
+              <Bar dataKey="vol" radius={[6, 6, 0, 0]}>{weekly.map((x, i) => <Cell key={x.name} fill={i === weekly.length - 1 ? '#62c48f' : '#aa9f94'} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

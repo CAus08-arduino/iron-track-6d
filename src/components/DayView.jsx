@@ -5,6 +5,8 @@ import ExerciseCard from './ExerciseCard'
 import ExerciseEditor from './ExerciseEditor'
 import BarBuilder from './BarBuilder'
 import GuideSheet from './GuideSheet'
+import Forge from './Forge'
+import logo from '../assets/logo.webp'
 import RankCard from './RankCard'
 import WarmupChecklist from './WarmupChecklist'
 import SessionSummary from './SessionSummary'
@@ -14,7 +16,7 @@ import { askConfirm, notify } from '../dialog'
 import { isSpeaking, PHRASES, nextDuring, nextFinish, nextStart, primeSpeech, speak, stopSpeak, testVoice, voiceSupported } from '../coach'
 import { Button, Card, Sheet, cn } from '../ui'
 import { MUSCLES, dayMuscles } from '../muscles'
-import { buzz, celebrate, computeRank, tone, emptySet, estimateKcal, fillSets, fmtDuration, fmtMark, isWork, num, parseTarget, prCheck, sessionVolume, setDefaults, uid, unlockAudio, weekInfo } from '../utils'
+import { buzz, celebrate, computeRank, tone, emptySet, estimateKcal, heatAt, fillSets, fmtDuration, fmtMark, isWork, num, parseTarget, prCheck, sessionVolume, setDefaults, uid, unlockAudio, weekInfo } from '../utils'
 
 const STALE = 8 * 3600000 // sin actividad en 8 h: es una sesión que se quedó sin guardar
 
@@ -24,7 +26,7 @@ const variants = {
   exit: (d) => ({ opacity: 0, x: d * -36 }),
 }
 
-export default function DayView({ state, setState, dayId, setDayId, startTimer, stopTimer, onCelebrate, onOpenMap, onToast, onLive }) {
+export default function DayView({ state, setState, dayId, setDayId, startTimer, stopTimer, onCelebrate, onOpenMap, onToast, onLive, timer, setTimer, focus, setFocus }) {
   const { routine, sessions, drafts, settings, achievements = [] } = state
   const idx = Math.max(0, routine.findIndex((d) => d.id === dayId))
   const day = routine[idx]
@@ -36,6 +38,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const [summary, setSummary] = useState(null)
   const [live, setLive] = useState(null) // { exId, i, phase: 'count'|'run', n, t0 }
   const [focusEx, setFocusEx] = useState(null) // último ejercicio tocado: sigue abierto para corregir reps
+  const [last, setLast] = useState(null) // { exId, i, heat }: última serie hecha, para corregirla en el descanso
   useEffect(() => { onLive?.(!!live) }, [live, onLive])
   const timers = useRef([])
   const voiceOn = settings.voice !== false && voiceSupported()
@@ -49,7 +52,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const startSet = (ex, i) => {
     clearLive(); stopTimer?.()
     unlockAudio(); primeSpeech(voiceRef.current ? PHRASES.ready : ''); buzz(20)
-    setLive({ exId: ex.id, i, phase: 'count', n: 3 }); setFocusEx(ex.id)
+    setLive({ exId: ex.id, i, phase: 'count', n: 3 }); setFocusEx(ex.id); setFocus(true)
     patchDraft((d) => ({ ...d, _start: started(d) }))
     later(() => document.getElementById('set-live')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)
     tone(660)
@@ -82,7 +85,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const finishSet = (ex, i, auto) => {
     const tut = auto || (live?.t0 ? Math.max(1, Math.round((Date.now() - live.t0) / 1000)) : 0)
     clearLive(); setLive(null)
-    toggle(ex, i, tut)
+    toggle(ex, i, tut, heatAt(tut, live?.target))
     say(nextFinish())
   }
   const pendingCel = useRef(null)
@@ -131,7 +134,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
   const applyKg = (ex, kg) =>
     patchDraft((d) => ({ ...d, [ex.id]: fillSets(d[ex.id], ex.sets).map((x) => (x.done || x.tech === 'Calentamiento' ? x : { ...x, kg: String(kg) })) }))
 
-  const toggle = (ex, i, tut = 0) => {
+  const toggle = (ex, i, tut = 0, heat = 0) => {
     const all = setsOf(ex)
     const cur = all[i]
     const t = parseTarget(ex.reps)
@@ -145,12 +148,13 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     const pr = warm ? null : prCheck(sessions, ex.id, all.filter((s, k) => k !== i && s.done), kg, reps)
     const after = all.map((x, k) => (k === i ? { ...x, done: true, kg, reps, pr: !!pr, tut } : x))
     patchDraft((d) => ({ ...d, _start: started(d), _last: Date.now(), [ex.id]: after }))
+    setLast({ exId: ex.id, i, heat })
     const next = upNext(ex, after)
     if (next) startTimer(warm ? Math.min(ex.rest, 30) : ex.rest, next)
-    else onToast('¡Última serie hecha! Pulsa "Finalizar sesión" para guardarla.')
+    else { setFocus(false); onToast('¡Última serie hecha! Pulsa "Finalizar sesión" para guardarla.') }
     if (pr) {
       celebrate(true); buzz([40, 60, 40])
-      onToast(`¡Nuevo récord en ${ex.name}: ${fmtMark(kg, reps, t.mode)}!`)
+      if (!focus || !next) onToast(`¡Nuevo récord en ${ex.name}: ${fmtMark(kg, reps, t.mode)}!`)
     }
   }
 
@@ -166,6 +170,17 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     const at = day.exercises.findIndex((e) => e.id === ex.id)
     const order = [...day.exercises.slice(at + 1), ...day.exercises.slice(0, at)]
     return order.find((e) => workDone(e) < e.sets)?.name
+  }
+
+  /** Serie que toca: la siguiente del último ejercicio tocado o, si acabó, la del próximo pendiente */
+  const nextSet = () => {
+    const from = Math.max(0, day.exercises.findIndex((e) => e.id === (focusEx || last?.exId)))
+    for (const e of [...day.exercises.slice(from), ...day.exercises.slice(0, from)]) {
+      if (workDone(e) >= e.sets && e.id !== focusEx) continue
+      const k = setsOf(e).findIndex((s) => !s.done)
+      if (k >= 0) return { ex: e, i: k }
+    }
+    return null
   }
 
   const copySet = (ex, i) => {
@@ -255,10 +270,12 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
     setEdit(null)
   }
 
+  const exOf = (id) => day.exercises.find((e) => e.id === id)
+  const openBar = (ex, k) => setBar({ ex, i: k, kg: num(setsOf(ex)[k].kg) || num(setDefaults(ex, setsOf(ex), k, lastSets(ex.id)).kg) })
   const goDay = (id) => {
     if (id === day.id) return
     if (live) return onToast('Termina o cancela la serie antes de cambiar de día.')
-    setDayId(id)
+    setDayId(id); setLast(null); setFocusEx(null)
   }
   const tabRef = useRef(null)
   useEffect(() => { tabRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [dayId])
@@ -330,7 +347,10 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
       <AnimatePresence mode="wait" initial={false} custom={dir}>
         <motion.div key={day.id} custom={dir} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.18 }}>
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h1 className="text-2xl font-black leading-tight">{day.title}</h1>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <img src={logo} alt="" width="48" style={{ mixBlendMode: 'lighten' }} height="48" className="h-12 w-12 shrink-0" />
+              <h1 className="text-xl leading-[1.05]">{day.title}</h1>
+            </div>
             <button onClick={() => setEditing((v) => !v)}
               className={cn('flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-bold active:scale-95', editing ? 'bg-fire text-black' : 'bg-card text-zinc-300')}>
               <Pencil size={16} />{editing ? 'Listo' : 'Editar'}
@@ -376,8 +396,8 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
                 onChange={(k, p) => changeSet(ex, k, p)} onToggle={(k) => toggle(ex, k)}
                 onEdit={() => setEdit(ex)} onGuide={() => setGuide(ex)}
                 onAdd={(kind) => addSet(ex, kind)} onRemove={(k) => removeSet(ex, k)} onApplyKg={(kg) => applyKg(ex, kg)} onCopy={(k) => copySet(ex, k)}
-                live={live?.exId === ex.id ? live : null} onStart={(k) => startSet(ex, k)} onFinish={() => finishSet(ex, live.i)} onCancel={cancelSet}
-                onBar={(k) => setBar({ ex, i: k, kg: num(setsOf(ex)[k].kg) || num(setDefaults(ex, setsOf(ex), k, lastSets(ex.id)).kg) })} />
+                live={live?.exId === ex.id ? live : null} onStart={(k) => startSet(ex, k)} onFinish={() => finishSet(ex, live.i)} onCancel={cancelSet} onExpand={() => setFocus(true)}
+                onBar={(k) => openBar(ex, k)} />
             ))}
           </div>
 
@@ -388,12 +408,19 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
             </Button>
           )}
 
-          <Button variant={doneSets >= totalSets && anyDone ? 'default' : 'secondary'} className="mt-5 h-16 w-full text-lg" onClick={finish}><CheckCheck /> Finalizar sesión</Button>
+          <Button variant={doneSets >= totalSets && anyDone ? 'default' : 'secondary'} className="cast mt-5 h-16 w-full text-lg" onClick={finish}><CheckCheck /> Finalizar sesión</Button>
           {anyDone && doneSets < totalSets && <p className="mt-2 text-center text-sm text-zinc-400">{totalSets - doneSets === 1 ? 'Te falta 1 serie' : `Te faltan ${totalSets - doneSets} series`}. Puedes finalizar igual.</p>}
           {inSession && !live && <button onClick={discard} className="mt-1 h-11 w-full text-sm font-semibold text-zinc-400">Descartar sesión</button>}
         </motion.div>
       </AnimatePresence>
 
+      {focus && (
+        <Forge dayTitle={day.title} doneSets={doneSets} totalSets={totalSets} live={live && { ...live, ex: exOf(live.exId) }} timer={timer}
+          last={last && exOf(last.exId) && { ...last, ex: exOf(last.exId) }} next={nextSet()} setsOf={setsOf} lastSets={lastSets}
+          onStart={startSet} onMark={(ex, i) => toggle(ex, i)} onFinish={() => finishSet(exOf(live.exId), live.i)} onCancel={cancelSet}
+          onChange={changeSet} onSkip={stopTimer} onMore={() => setTimer((t) => t && { ...t, end: t.end + 15000, total: t.total + 15000 })}
+          onBar={(ex, i) => openBar(ex, i)} onClose={() => setFocus(false)} />
+      )}
       <SessionSummary data={summary} onClose={closeSummary} />
       <Sheet open={!!edit} onClose={() => setEdit(null)}>
         {edit && <ExerciseEditor key={edit.id} exercise={edit} onSave={saveEx} onDelete={() => delEx(edit.id)} onClose={() => setEdit(null)} />}

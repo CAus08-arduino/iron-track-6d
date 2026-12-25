@@ -24,7 +24,7 @@ function SessionEditor({ session, routine, onSave, onDelete, onClose }) {
       </div>
       <label className="block text-xs text-zinc-400">Fecha
         <input type="date" value={dateVal} onChange={(e) => e.target.value && setS((v) => ({ ...v, date: new Date(e.target.value + 'T12:00:00').toISOString() }))}
-          className="mt-1 h-12 w-full rounded-xl border border-line bg-bg px-3 text-base text-white outline-none focus:border-neon" />
+          className="mt-1 h-12 w-full rounded-xl border border-line bg-bg px-3 text-base text-white outline-none focus:border-go" />
       </label>
       <div className="mt-4 space-y-4">
         {Object.entries(s.entries).map(([exId, sets]) => (
@@ -35,15 +35,15 @@ function SessionEditor({ session, routine, onSave, onDelete, onClose }) {
                 <div key={i} className="flex items-center gap-2">
                   <span className="w-5 text-center text-xs font-black text-zinc-400">{i + 1}</span>
                   <input type="number" inputMode="decimal" value={x.kg} placeholder="kg" onChange={(e) => patch(exId, i, { kg: e.target.value })}
-                    className="h-11 w-full min-w-0 rounded-lg border border-line bg-card text-center font-bold outline-none focus:border-neon" />
+                    className="h-11 w-full min-w-0 rounded-lg border border-line bg-card text-center font-bold outline-none focus:border-go" />
                   <input type="number" inputMode="numeric" value={x.reps} placeholder={{ time: 'seg', cycle: 'ciclos' }[parseTarget(exs[exId]?.reps).mode] || 'reps'} onChange={(e) => patch(exId, i, { reps: e.target.value })}
-                    className="h-11 w-full min-w-0 rounded-lg border border-line bg-card text-center font-bold outline-none focus:border-neon" />
+                    className="h-11 w-full min-w-0 rounded-lg border border-line bg-card text-center font-bold outline-none focus:border-go" />
                   <button onClick={() => patch(exId, i, { done: !x.done })} aria-pressed={x.done}
                     className={cn('h-11 shrink-0 rounded-lg px-3 text-xs font-black', x.done ? 'bg-neon text-black' : 'bg-card2 text-zinc-400')}>{x.done ? 'Hecha' : 'No'}</button>
                 </div>
               ))}
             </div>
-            {sets.some((x) => x.tech === 'Calentamiento') && <div className="mt-2 text-xs text-yellow-400">Las series de calentamiento no suman volumen.</div>}
+            {sets.some((x) => x.tech === 'Calentamiento') && <div className="mt-2 text-xs text-gold">Las series de calentamiento no suman volumen.</div>}
           </div>
         ))}
       </div>

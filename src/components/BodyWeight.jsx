@@ -5,11 +5,11 @@ import { Button, Card, cn } from '../ui'
 import { askConfirm } from '../dialog'
 import { dkey, fmtDate, fmtKg, num, uid } from '../utils'
 
-const axis = { stroke: '#71717a', fontSize: 11 }
+const axis = { stroke: '#aa9f94', fontSize: 11 }
 const FIELDS = [
-  ['kg', 'Peso', 'kg', '#22c55e'],
-  ['arm', 'Brazo', 'cm', '#f97316'],
-  ['waist', 'Cintura', 'cm', '#facc15'],
+  ['kg', 'Peso', 'kg', '#62c48f'],
+  ['arm', 'Brazo', 'cm', '#ff6a2b'],
+  ['waist', 'Cintura', 'cm', '#f5b83d'],
   ['chest', 'Espalda/Pecho', 'cm', '#38bdf8'],
 ]
 
@@ -50,7 +50,7 @@ export default function BodyWeight({ state, setState }) {
             <span className="block text-center text-xs text-zinc-400">{l} ({u})</span>
             <input type="number" inputMode="decimal" step="0.1" value={vals[k]} placeholder={last && last[k] ? String(last[k]) : '—'}
               onChange={(e) => setVals((v) => ({ ...v, [k]: e.target.value }))}
-              className="h-14 w-full rounded-xl border border-line bg-bg px-3 text-center text-xl font-black outline-none focus:border-neon placeholder:font-semibold placeholder:text-zinc-400" />
+              className="h-14 w-full rounded-xl border border-line bg-bg px-3 text-center text-xl font-black outline-none focus:border-go placeholder:font-semibold placeholder:text-zinc-400" />
           </label>
         ))}
       </div>
@@ -74,10 +74,10 @@ export default function BodyWeight({ state, setState }) {
         <div className="mt-4 h-44">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>
-              <CartesianGrid stroke="#2c2c33" vertical={false} />
+              <CartesianGrid stroke="#3b3430" vertical={false} />
               <XAxis dataKey="name" {...axis} tickLine={false} />
               <YAxis {...axis} tickLine={false} axisLine={false} width={36} domain={['dataMin - 1', 'dataMax + 1']} />
-              <Tooltip contentStyle={{ background: '#18181b', border: '1px solid #2c2c33', borderRadius: 12, color: '#fafafa' }} formatter={(v) => [`${v} ${unit}`, label]} />
+              <Tooltip contentStyle={{ background: '#1d1a18', border: '1px solid #3b3430', borderRadius: 12, color: '#f6f0e8' }} formatter={(v) => [`${v} ${unit}`, label]} />
               <Line type="monotone" dataKey="v" stroke={color} strokeWidth={3} dot={{ r: 3, fill: color }} />
             </LineChart>
           </ResponsiveContainer>

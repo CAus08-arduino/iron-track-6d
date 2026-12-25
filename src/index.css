@@ -1,19 +1,34 @@
 @import "tailwindcss";
+@source not "../.claude";
+
+/* Archivo (SIL OFL): su eje de anchura da las letras anchas de los discos de hierro */
+@font-face { font-family: Archivo; src: url(./assets/fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 
 @theme {
-  --color-bg: #09090b;
-  --color-card: #18181b;
-  --color-card2: #232329;
-  --color-line: #2c2c33;
-  --color-neon: #22c55e;
-  --color-fire: #f97316;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Hierro cálido, oro fundido (tocar), brasa (en curso) y verde bronce (hecho) */
+  --color-bg: #110f0e;
+  --color-card: #1d1a18;
+  --color-card2: #2b2623;
+  --color-line: #3b3430;
+  --color-go: #f5b83d;
+  --color-neon: #62c48f;
+  --color-fire: #ff6a2b;
+  --color-gold: #f0d3a4;
+  /* Grises con la misma temperatura que el fondo */
+  --color-zinc-100: #f6f0e8;
+  --color-zinc-200: #e6ded4;
+  --color-zinc-300: #cfc5ba;
+  --color-zinc-400: #aa9f94;
+  --color-zinc-500: #81776e;
+  --color-zinc-600: #5c534c;
+  --color-zinc-700: #443c37;
+  --font-sans: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 html, body, #root { height: 100%; }
 body {
   background: var(--color-bg);
-  color: #fafafa;
+  color: #f6f0e8;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
@@ -27,7 +42,7 @@ input[type=number] { -moz-appearance: textfield; }
 .pop { animation: pop .15s ease-out; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
-button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--color-neon); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--color-go); outline-offset: 2px; }
 button { touch-action: manipulation; }
 /* Serie en curso: el borde late solo con opacidad */
 .live-glow { position: relative; }
@@ -35,5 +50,9 @@ button { touch-action: manipulation; }
 @keyframes glow { 50% { opacity: .15 } }
 @media (prefers-reduced-motion: reduce) { .live-glow::after, .pop { animation: none } }
 h1, h2, h3 { text-wrap: balance; }
-input, textarea { caret-color: var(--color-neon); }
-::selection { background: var(--color-neon); color: #000; }
+.cast, h1 { font-family: var(--font-sans); font-stretch: 125%; font-weight: 900; letter-spacing: -.02em; }
+.disc { transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .25s; }
+.disc.off { transform: translateX(290px); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .disc { transition: none } }
+input, textarea { caret-color: var(--color-go); }
+::selection { background: var(--color-go); color: #000; }

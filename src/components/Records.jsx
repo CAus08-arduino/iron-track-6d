@@ -13,7 +13,7 @@ export default function Records({ state }) {
 
   return (
     <Card className="p-4">
-      <h2 className="mb-1 flex items-center gap-2 font-bold"><Trophy size={18} className="text-yellow-400" /> Mis Récords</h2>
+      <h2 className="mb-1 flex items-center gap-2 font-bold"><Trophy size={18} className="text-gold" /> Mis Récords</h2>
       <p className="mb-3 text-xs text-zinc-400">{prCount} {prCount === 1 ? 'récord personal batido' : 'récords personales batidos'} en total</p>
       {list.length ? (
         <ul className="space-y-2">
@@ -23,7 +23,7 @@ export default function Records({ state }) {
                 <div className="truncate text-sm font-bold">{exs[id]?.name || 'Ejercicio eliminado'}</div>
                 <div className="text-xs text-zinc-400">{fmtDate(r.date)}</div>
               </div>
-              <div className="shrink-0 text-right font-black tabular-nums text-yellow-400">{fmtMark(r.kg, r.reps, parseTarget(exs[id]?.reps).mode)}</div>
+              <div className="shrink-0 text-right font-black tabular-nums text-gold">{fmtMark(r.kg, r.reps, parseTarget(exs[id]?.reps).mode)}</div>
             </li>
           ))}
         </ul>

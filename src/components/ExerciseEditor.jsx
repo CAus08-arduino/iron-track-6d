@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Trash2, X } from 'lucide-react'
 import { askConfirm } from '../dialog'
 
-const field = 'mt-1 h-12 w-full rounded-xl border border-line bg-bg px-3 text-base outline-none focus:border-neon'
+const field = 'mt-1 h-12 w-full rounded-xl border border-line bg-bg px-3 text-base outline-none focus:border-go'
 
 export default function ExerciseEditor({ exercise, onSave, onDelete, onClose }) {
   const [f, setF] = useState({ ...exercise })
@@ -30,7 +30,7 @@ export default function ExerciseEditor({ exercise, onSave, onDelete, onClose }) 
               <input type="number" inputMode="numeric" className={field} value={f.rest} onChange={(e) => set('rest', e.target.value)} /></label>
           </div>
           <label className="block text-xs text-zinc-400">Nota de técnica (opcional)
-            <textarea rows={3} className="mt-1 w-full rounded-xl border border-line bg-bg p-3 text-base normal-case outline-none focus:border-neon"
+            <textarea rows={3} className="mt-1 w-full rounded-xl border border-line bg-bg p-3 text-base normal-case outline-none focus:border-go"
               value={f.note || ''} placeholder="Agarre, ángulo, cómo lo sientes mejor…" onChange={(e) => set('note', e.target.value)} /></label>
           <p className="text-xs text-zinc-400">Reps: rango "8-10", fijo "12", tiempo "40 seg" o "Al fallo". La progresión solo aplica a rangos/fijos.</p>
         </div>
@@ -40,7 +40,7 @@ export default function ExerciseEditor({ exercise, onSave, onDelete, onClose }) 
               className="grid h-14 w-14 place-items-center rounded-xl bg-red-950 text-red-400 active:scale-95"><Trash2 /></button>
           )}
           <button disabled={!valid} onClick={() => onSave({ ...f, sets: Math.max(1, parseInt(f.sets, 10)), rest: parseInt(f.rest, 10) || 0, name: f.name.trim() })}
-            className="h-14 flex-1 rounded-xl bg-neon text-lg font-black text-black active:scale-[.98] disabled:opacity-40">Guardar</button>
+            className="h-14 flex-1 rounded-xl bg-go text-lg font-black text-black active:scale-[.98] disabled:opacity-40">Guardar</button>
         </div>
       </div>
     </div>

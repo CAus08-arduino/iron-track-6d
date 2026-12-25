@@ -10,7 +10,7 @@ export function Card({ className, ...p }) {
 }
 
 const variants = {
-  default: 'bg-neon text-black hover:bg-green-400',
+  default: 'bg-go text-black hover:brightness-110',
   fire: 'bg-fire text-black',
   secondary: 'bg-card2 text-zinc-100',
   outline: 'border border-line bg-transparent text-zinc-200',

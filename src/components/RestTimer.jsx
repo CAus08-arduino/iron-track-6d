@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SkipForward, Timer } from 'lucide-react'
+import { Maximize2, SkipForward, Timer } from 'lucide-react'
 import { buzz, tone } from '../utils'
 import { nextRest, speak } from '../coach'
 
@@ -12,7 +12,7 @@ async function notifyDone() {
   } catch { /* sin notificaciones */ }
 }
 
-export default function RestTimer({ timer, setTimer, notify, voice }) {
+export default function RestTimer({ timer, setTimer, notify, voice, hidden, onOpen }) {
   const [now, setNow] = useState(Date.now())
   const fired = useRef(null)
   const ticked = useRef('')
@@ -52,7 +52,7 @@ export default function RestTimer({ timer, setTimer, notify, voice }) {
     return () => clearTimeout(t)
   }, [finished, timer, setTimer])
 
-  if (!timer) return null
+  if (!timer || hidden) return null
   const pct = Math.min(100, Math.max(0, 100 - (left / timer.total) * 100))
   const mm = String(Math.floor(secs / 60)).padStart(2, '0')
   const ss = String(secs % 60).padStart(2, '0')
@@ -65,7 +65,7 @@ export default function RestTimer({ timer, setTimer, notify, voice }) {
           <Timer className={`hidden shrink-0 min-[360px]:block ${finished ? 'text-neon' : 'text-fire'}`} size={26} />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-zinc-400">{finished ? '¡A por la siguiente!' : 'Descanso'}</div>
-            <div className={`text-3xl min-[360px]:text-4xl font-black tabular-nums leading-none ${finished ? 'text-neon' : 'text-white'}`}>{mm}:{ss}</div>
+            <div className={`text-3xl min-[360px]:text-4xl cast [font-stretch:85%] tabular-nums leading-none ${finished ? 'text-neon' : 'text-white'}`}>{mm}:{ss}</div>
           </div>
           {!finished && (
             <button onClick={() => setTimer({ ...timer, end: timer.end + 15000, total: timer.total + 15000 })}
@@ -76,7 +76,7 @@ export default function RestTimer({ timer, setTimer, notify, voice }) {
             <SkipForward size={18} />{finished ? 'Ok' : 'Saltar'}
           </button>
         </div>
-        {timer.next && <div className="truncate border-t border-line bg-bg/40 px-3 py-2 text-sm text-zinc-300">Sigue: <b className="text-white">{timer.next}</b></div>}
+        {timer.next && <button onClick={onOpen} className="flex min-h-11 w-full items-center gap-2 border-t border-line bg-bg/40 px-3 py-1.5 text-left text-sm text-zinc-300"><span className="min-w-0 flex-1 truncate">Sigue: <b className="text-white">{timer.next}</b></span><Maximize2 size={16} className="shrink-0" /></button>}
       </div>
     </div>
   )

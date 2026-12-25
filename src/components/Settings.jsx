@@ -12,7 +12,7 @@ function Toggle({ on, onChange, label, hint }) {
   return (
     <button onClick={() => onChange(!on)} role="switch" aria-checked={on} className="flex w-full items-center gap-3 rounded-xl bg-bg p-3 text-left">
       <div className="min-w-0 flex-1"><div className="text-sm font-bold">{label}</div>{hint && <div className="text-xs text-zinc-400">{hint}</div>}</div>
-      <span className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-neon' : 'bg-zinc-700')}>
+      <span className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-go' : 'bg-zinc-700')}>
         <span className={cn('absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all', on ? 'left-[1.4rem]' : 'left-0.5')} />
       </span>
     </button>
@@ -101,7 +101,7 @@ export default function Settings({ state, setState }) {
         <label className="block text-xs text-zinc-400">Sesiones mínimas por semana para la racha
           <input type="number" inputMode="numeric" min="1" max="7" value={state.settings.weekMin}
             onChange={(e) => set({ weekMin: Math.min(7, Math.max(1, parseInt(e.target.value, 10) || 1)) })}
-            className="mt-1 h-12 w-full rounded-xl border border-line bg-bg px-3 text-base text-white outline-none focus:border-neon" />
+            className="mt-1 h-12 w-full rounded-xl border border-line bg-bg px-3 text-base text-white outline-none focus:border-go" />
         </label>
       </section>
 
@@ -125,19 +125,19 @@ export default function Settings({ state, setState }) {
             </select>
           </label>
           <label className="block text-xs text-zinc-400">Velocidad: {(state.settings.voiceRate || 1).toFixed(2)}
-            <input type="range" min="0.7" max="1.4" step="0.05" value={state.settings.voiceRate || 1} onChange={(e) => set({ voiceRate: Number(e.target.value) })} className="mt-1 w-full accent-green-500" />
+            <input type="range" min="0.7" max="1.4" step="0.05" value={state.settings.voiceRate || 1} onChange={(e) => set({ voiceRate: Number(e.target.value) })} className="mt-1 w-full accent-[#f5b83d]" />
           </label>
           <label className="block text-xs text-zinc-400">Tono: {(state.settings.voicePitch || 1).toFixed(2)}
-            <input type="range" min="0.6" max="1.5" step="0.05" value={state.settings.voicePitch || 1} onChange={(e) => set({ voicePitch: Number(e.target.value) })} className="mt-1 w-full accent-green-500" />
+            <input type="range" min="0.6" max="1.5" step="0.05" value={state.settings.voicePitch || 1} onChange={(e) => set({ voicePitch: Number(e.target.value) })} className="mt-1 w-full accent-[#f5b83d]" />
           </label>
           <button onClick={async () => { setVoiceMsg('Probando…'); const r = await testVoice(); setVoiceMsg((r.ok ? '✅ ' : '⚠️ ') + r.msg) }}
-            className="h-11 w-full rounded-lg bg-neon/15 text-sm font-black text-neon active:scale-[.98]">Probar voz del coach</button>
+            className="h-11 w-full rounded-lg bg-go/15 text-sm font-black text-go active:scale-[.98]">Probar voz del coach</button>
           {voiceMsg && <p className="mt-2 text-xs text-zinc-300">{voiceMsg}</p>}
         </div>
         <div className="flex items-center gap-3 rounded-xl bg-bg p-3">
           <div className="min-w-0 flex-1"><div className="text-sm font-bold">Protección de datos</div>
             <div className="text-xs text-zinc-400">{persisted ? 'Almacenamiento persistente activo.' : 'El navegador podría borrar los datos si le falta espacio.'}</div></div>
-          {!persisted && persisted !== null && <button onClick={askPersist} className="h-10 shrink-0 rounded-lg bg-neon px-3 text-sm font-black text-black">Proteger</button>}
+          {!persisted && persisted !== null && <button onClick={askPersist} className="h-10 shrink-0 rounded-lg bg-go px-3 text-sm font-black text-black">Proteger</button>}
         </div>
       </section>
 
@@ -145,11 +145,11 @@ export default function Settings({ state, setState }) {
         <h2 className="font-bold">Respaldo de datos</h2>
         <p className="text-xs text-zinc-400">Último respaldo: {state.settings.lastBackup ? fmtDate(state.settings.lastBackup) : 'nunca'}</p>
         <p className="text-sm text-zinc-400">{state.sessions.length} sesiones guardadas en este dispositivo. Exporta un respaldo con frecuencia para no perder tu historial.</p>
-        <button onClick={exportData} className={`${btn} bg-neon text-black`}><Download /> Exportar respaldo (JSON)</button>
+        <button onClick={exportData} className={`${btn} bg-go text-black`}><Download /> Exportar respaldo (JSON)</button>
         <button onClick={copyData} className={`${btn} bg-card2`}><ClipboardCopy /> Copiar respaldo</button>
         <button onClick={() => file.current.click()} className={`${btn} bg-card2`}><Upload /> Importar archivo</button>
         <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={3} placeholder="…o pega aquí el JSON del respaldo"
-          className="w-full rounded-xl border border-line bg-bg p-3 text-sm outline-none focus:border-neon" />
+          className="w-full rounded-xl border border-line bg-bg p-3 text-sm outline-none focus:border-go" />
         {paste.trim() && <button onClick={() => restore(paste)} className={`${btn} bg-fire text-black`}><ClipboardPaste /> Importar texto pegado</button>}
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={importData} />
         {msg && <p className="text-center text-sm text-fire">{msg}</p>}

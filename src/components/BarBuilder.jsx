@@ -31,7 +31,7 @@ export default function BarBuilder({ initialKg, settings, onBarChange, onApply, 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-xl font-black">Armar barra</h3>
+        <h3 className="cast text-xl">Armar barra</h3>
         <button onClick={onClose} aria-label="Cerrar" className="grid h-11 w-11 place-items-center rounded-xl bg-card2"><X /></button>
       </div>
 
@@ -56,7 +56,7 @@ export default function BarBuilder({ initialKg, settings, onBarChange, onApply, 
               {rects.map(({ p, x: px, i }) => (
                 <motion.rect key={p + '-' + i} initial={{ opacity: 0, scaleY: 0.2 }} animate={{ opacity: 1, scaleY: 1 }}
                   style={{ transformBox: 'fill-box', transformOrigin: 'center' }} transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-                  x={mirror ? 320 - px - w : px + 0} y={85 - H[p] / 2} width={w} height={H[p]} rx="3" fill={COL[p]} stroke="#09090b" strokeWidth="1" />
+                  x={mirror ? 320 - px - w : px + 0} y={85 - H[p] / 2} width={w} height={H[p]} rx="3" fill={COL[p]} stroke="#110f0e" strokeWidth="1" />
               ))}
             </g>
           ))}
@@ -80,10 +80,10 @@ export default function BarBuilder({ initialKg, settings, onBarChange, onApply, 
 
       <div className="sticky -bottom-5 -mx-5 mt-4 flex items-center gap-4 border-t border-line bg-card px-5 pb-5 pt-3">
         <div aria-live="polite">
-          <div className="text-4xl font-black leading-none tabular-nums">{fmtKg(total)} <span className="text-lg">kg</span></div>
+          <div className="cast text-4xl leading-none tabular-nums">{fmtKg(total)} <span className="text-lg">kg</span></div>
           <div className="mt-1 text-xs tabular-nums text-zinc-400">{fmtKg(side)} por lado + barra {fmtKg(bar)}</div>
         </div>
-        <Button className="h-16 flex-1 text-lg" onClick={() => onApply(total)}><Check /> Usar</Button>
+        <Button className="cast h-16 flex-1 text-xl" onClick={() => onApply(total)}><Check /> Usar</Button>
       </div>
     </div>
   )

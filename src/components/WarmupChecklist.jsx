@@ -17,7 +17,7 @@ export default function WarmupChecklist({ checked = [], onToggle }) {
   return (
     <Card data-noswipe className={cn('overflow-hidden', done === ITEMS.length && 'border-neon/50')}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex h-14 w-full items-center gap-3 px-3 text-left">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-yellow-400/15 text-yellow-400"><Flame size={22} /></span>
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-gold/15 text-gold"><Flame size={22} /></span>
         <span className="flex-1">
           <span className="block text-sm font-bold">Calentamiento, 3 min</span>
           <span className="text-xs text-zinc-400">{done === ITEMS.length ? 'Listo' : `${done} de ${ITEMS.length}`}</span>
@@ -35,7 +35,7 @@ export default function WarmupChecklist({ checked = [], onToggle }) {
                     {checked[i] && <Check size={16} strokeWidth={4} />}
                   </span>
                   <span className={cn('flex-1 text-sm', checked[i] && 'text-zinc-400 line-through')}>{t}</span>
-                  <span className="text-xs font-bold text-yellow-400">{d}</span>
+                  <span className="text-xs font-bold text-gold">{d}</span>
                 </button>
               </li>
             ))}

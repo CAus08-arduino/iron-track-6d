@@ -8,7 +8,7 @@ function Tile({ icon: Icon, label, value, unit, color }) {
   return (
     <div className="rounded-2xl border border-line bg-bg p-4">
       <Icon size={20} className={color} />
-      <div className="mt-2 text-3xl font-black tabular-nums">{value}<span className="ml-1 text-sm font-bold text-zinc-400">{unit}</span></div>
+      <div className="mt-2 cast text-2xl tabular-nums">{value}<span className="ml-1 text-sm font-bold text-zinc-400">{unit}</span></div>
       <div className="text-xs text-zinc-400">{label}</div>
     </div>
   )
@@ -26,7 +26,7 @@ export default function SessionSummary({ data, onClose }) {
       {d && (
         <div>
           <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 12 }} className="text-center">
-            <h2 className="mt-1 text-3xl font-black text-neon">¡Bestial!</h2>
+            <h2 className="cast mt-1 text-4xl text-go">¡Bestial!</h2>
             <p className="mt-1 text-sm text-zinc-400">{d.title} · {d.sets} series</p>
           </motion.div>
 
@@ -34,15 +34,15 @@ export default function SessionSummary({ data, onClose }) {
             <Tile icon={Clock} color="text-zinc-400" label="Tiempo total" value={fmtDuration(d.ms)} />
             {d.volume > 0 ? <Tile icon={Weight} color="text-zinc-400" label="Peso levantado" value={d.volume.toLocaleString('es-ES')} unit="kg" /> : <Tile icon={Weight} color="text-zinc-400" label="Series hechas" value={d.sets} />}
             <Tile icon={Flame} color="text-zinc-400" label="Calorías estimadas" value={d.kcal} unit="kcal" />
-            <Tile icon={Trophy} color="text-yellow-400" label="Récords nuevos" value={d.prs.length} />
+            <Tile icon={Trophy} color="text-gold" label="Récords nuevos" value={d.prs.length} />
           </div>
           {d.prs.length > 0 && (
-            <div className="mt-3 rounded-xl bg-yellow-400/10 p-3 text-sm text-yellow-300">
+            <div className="mt-3 rounded-xl bg-gold/10 p-3 text-sm text-gold">
               {d.prs.map((n) => <div key={n} className="flex items-center gap-2"><Trophy size={14} /> {n}</div>)}
             </div>
           )}
 
-          <a href="samsunghealth://" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-neon font-bold text-black active:scale-[.98]">
+          <a href="samsunghealth://" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-go font-bold text-black active:scale-[.98]">
             <HeartPulse /> Abrir Samsung Health
           </a>
           <Button variant="secondary" className="mt-2 w-full" onClick={copy}>{copied ? '¡Copiado! Pégalo en Samsung Health' : 'Copiar resumen'}</Button>

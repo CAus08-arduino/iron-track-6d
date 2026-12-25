@@ -7,9 +7,9 @@ const IMG = { front: frontImg, back: backImg }
 
 const fillFor = (st) => {
   switch (st?.kind) {
-    case 'primary': case 'done': return '#22c55e'
-    case 'secondary': return 'rgba(34,197,94,.42)'
-    case 'progress': return `rgba(34,197,94,${0.3 + 0.45 * (st.ratio || 0)})`
+    case 'primary': case 'done': return '#ff6a2b'
+    case 'secondary': return 'rgba(255,106,43,.42)'
+    case 'progress': return `rgba(255,106,43,${0.3 + 0.45 * (st.ratio || 0)})`
     default: return 'transparent'
   }
 }
@@ -33,7 +33,7 @@ export default function BodyMap({ view = 'front', states = {}, selected, onSelec
           <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
-      <image href={IMG[view]} width={w} height={h} />
+      <image style={{ mixBlendMode: 'lighten' }} href={IMG[view]} width={w} height={h} />
       {Object.entries(muscles).map(([id, d]) => {
         const st = states[id]
         const sel = selected === id
@@ -41,7 +41,7 @@ export default function BodyMap({ view = 'front', states = {}, selected, onSelec
           <g key={id} filter={glows(st) ? `url(#g${gid})` : undefined}
             onClick={interactive ? (e) => { e.stopPropagation(); onSelect(sel ? null : id) } : undefined}
             style={{ cursor: interactive ? 'pointer' : 'default' }}>
-            <path d={d} fill={fillFor(st)} stroke={sel ? '#fafafa' : 'none'} strokeWidth="3" strokeLinejoin="round" style={{ transition: 'fill .3s' }} />
+            <path d={d} fill={fillFor(st)} stroke={sel ? '#f6f0e8' : 'none'} strokeWidth="3" strokeLinejoin="round" style={{ transition: 'fill .3s' }} />
           </g>
         )
       })}

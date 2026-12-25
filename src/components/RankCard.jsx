@@ -32,7 +32,7 @@ export default function RankCard({ state, compact = false }) {
           <div className="my-1.5"><Bar pct={r.pct} /></div>
           <div className="flex justify-between gap-2 text-xs text-zinc-400">
             <span className="truncate">{r.max ? '¡Rango máximo!' : `Faltan ${r.toNext} para subir`}</span>
-            <span className={cn('shrink-0', w.perfectNow && 'font-bold text-yellow-300')}>{w.thisDays.length}/{routine.length} esta semana</span>
+            <span className={cn('shrink-0', w.perfectNow && 'font-bold text-gold')}>{w.thisDays.length}/{routine.length} esta semana</span>
           </div>
         </div>
       </Card>
@@ -45,14 +45,14 @@ export default function RankCard({ state, compact = false }) {
         <div className="flex flex-col items-center">
           <RankArt level={r.level} size={320} className="h-auto w-full max-w-[320px] ring-1 ring-neon/30" />
           <div className="-mt-2 rounded-full bg-zinc-100 px-4 py-1 text-xs font-black text-black">Rango {r.level} de 7</div>
-          <div className="mt-1 text-center text-2xl font-black">{r.name}</div>
+          <div className="mt-1 cast text-center text-2xl">{r.name}</div>
         </div>
         <div className="mt-3"><Bar pct={r.pct} /></div>
         <div className="mt-1 flex justify-between gap-3 text-xs text-zinc-400"><span className="shrink-0">{r.workouts} entrenos</span><span className="text-right">{next}</span></div>
 
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           {[[totalSets(sessions), 'series hechas'], [Math.round(sessions.reduce((a, x) => a + sessionVolume(x), 0) / 100) / 10, 'toneladas'], [w.perfectWeeks, 'semanas completas']].map(([v, l]) => (
-            <div key={l} className="rounded-xl bg-bg py-2.5"><div className="text-2xl font-black tabular-nums">{v}</div><div className="text-xs text-zinc-400">{l}</div></div>
+            <div key={l} className="rounded-xl bg-bg py-2.5"><div className="cast text-2xl tabular-nums">{v}</div><div className="text-xs text-zinc-400">{l}</div></div>
           ))}
         </div>
       </Card>
@@ -87,7 +87,7 @@ export default function RankCard({ state, compact = false }) {
           <ul className="space-y-2">
             {[...achievements].reverse().map((a, i) => (
               <li key={a.id || i} className="flex items-center gap-3 rounded-xl bg-bg p-3">
-                {a.type === 'rank' ? <Trophy className="text-yellow-400" size={22} /> : <Medal className="text-neon" size={22} />}
+                {a.type === 'rank' ? <Trophy className="text-gold" size={22} /> : <Medal className="text-neon" size={22} />}
                 <div className="flex-1">
                   <div className="text-sm font-bold">{a.type === 'rank' ? `Rango desbloqueado: ${a.name}` : `Semana completa: ${a.days || 6} de ${a.days || 6} días`}</div>
                   <div className="text-xs text-zinc-400">{fmtDate(a.date)}</div>

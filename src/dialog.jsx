@@ -22,7 +22,7 @@ export function DialogHost() {
         <div className="mt-5 flex gap-3">
           {d.cancel && <button onClick={() => close(false)} className="h-14 flex-1 rounded-xl bg-card2 font-bold active:scale-95">Cancelar</button>}
           <button autoFocus onClick={() => close(true)}
-            className={`h-14 flex-1 rounded-xl font-black active:scale-95 ${d.danger ? 'bg-red-600 text-white' : 'bg-neon text-black'}`}>{d.confirmText}</button>
+            className={`h-14 flex-1 rounded-xl font-black active:scale-95 ${d.danger ? 'bg-red-600 text-white' : 'bg-go text-black'}`}>{d.confirmText}</button>
         </div>
       </div>
     </div>

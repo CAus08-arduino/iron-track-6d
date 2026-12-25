@@ -16,9 +16,9 @@ export default function Celebration({ info, onClose }) {
             transition={{ type: 'spring', damping: 14, stiffness: 220 }} onClick={(e) => e.stopPropagation()}>
             <div className="text-sm font-black text-fire">{info.title}</div>
             <motion.div className="my-2 flex justify-center" initial={{ rotate: -6, scale: 0.8 }} animate={{ rotate: 0, scale: 1 }} transition={{ delay: 0.15, type: 'spring' }}>
-              {info.kind === 'rank' ? <RankArt level={info.level} size={240} className="h-auto w-60 ring-1 ring-neon/40" /> : <Trophy size={110} className="text-yellow-400" />}
+              {info.kind === 'rank' ? <RankArt level={info.level} size={240} className="h-auto w-60 ring-1 ring-neon/40" /> : <Trophy size={110} className="text-gold" />}
             </motion.div>
-            <div className="text-3xl font-black leading-tight">{info.subtitle}</div>
+            <div className="cast text-3xl leading-tight">{info.subtitle}</div>
             {info.extra && <p className="mt-2 text-sm font-semibold text-neon">{info.extra}</p>}
             <Button className="mt-5 w-full" onClick={onClose}>¡A seguir!</Button>
           </motion.div>

@@ -48,7 +48,7 @@ export default function GuideSheet({ ex, onClose }) {
             <ol className="space-y-2">
               {guide.steps.map((s, i) => (
                 <li key={i} className="flex gap-3 rounded-xl bg-bg p-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-neon text-sm font-black text-black">{i + 1}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-card2 text-sm font-black text-zinc-100">{i + 1}</span>
                   <span className="text-[15px] leading-relaxed text-zinc-200">{s}</span>
                 </li>
               ))}
@@ -73,8 +73,8 @@ export default function GuideSheet({ ex, onClose }) {
       )}
 
       {ex.note && (
-        <Section i={3} icon={StickyNote} color="text-yellow-300" title="Tu nota de técnica">
-          <p className="whitespace-pre-line rounded-xl border border-yellow-400/30 bg-yellow-400/10 p-3 text-[15px] leading-relaxed text-zinc-100">{ex.note}</p>
+        <Section i={3} icon={StickyNote} color="text-gold" title="Tu nota de técnica">
+          <p className="whitespace-pre-line rounded-xl border border-gold/30 bg-gold/10 p-3 text-[15px] leading-relaxed text-zinc-100">{ex.note}</p>
         </Section>
       )}
 
@@ -90,12 +90,12 @@ export default function GuideSheet({ ex, onClose }) {
               ))}
             </div>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-              {m.primary.map((id) => <Badge key={id} className="bg-neon text-black">{MUSCLES[id].short}</Badge>)}
-              {m.secondary.map((id) => <Badge key={id} className="bg-neon/20 text-neon">{MUSCLES[id].short}</Badge>)}
+              {m.primary.map((id) => <Badge key={id} className="bg-fire text-black">{MUSCLES[id].short}</Badge>)}
+              {m.secondary.map((id) => <Badge key={id} className="bg-fire/20 text-fire">{MUSCLES[id].short}</Badge>)}
             </div>
             <div className="mt-2 flex justify-center gap-4 text-xs text-zinc-400">
-              <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-neon" />Principal</span>
-              <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: 'rgba(34,197,94,.42)' }} />Secundario</span>
+              <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-fire" />Principal</span>
+              <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: 'rgba(255,106,43,.42)' }} />Secundario</span>
             </div>
           </div>
         </Section>

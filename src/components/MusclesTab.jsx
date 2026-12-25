@@ -67,8 +67,8 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
         </div>
         <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-zinc-400">
           {(day
-            ? [['#22c55e', 'Principal'], ['rgba(34,197,94,.4)', 'Secundario'], ['#2d2d35', 'No se trabaja']]
-            : [['#2d2d35', 'Sin entrenar'], ['rgba(34,197,94,.55)', 'En progreso'], ['#22c55e', 'Objetivo cumplido']]
+            ? [['#ff6a2b', 'Principal'], ['rgba(255,106,43,.4)', 'Secundario'], ['#3b3430', 'No se trabaja']]
+            : [['#3b3430', 'Sin entrenar'], ['rgba(255,106,43,.55)', 'En progreso'], ['#ff6a2b', 'Objetivo cumplido']]
           ).map(([c, l]) => <span key={l} className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm" style={{ background: c }} />{l}</span>)}
         </div>
       </Card>
@@ -76,13 +76,13 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
       <AnimatePresence mode="wait">
         {sel ? (
           <motion.div key={sel} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
-            <Card className="border-neon/40 p-4">
+            <Card className="border-fire/40 p-4">
               <div className="mb-1 flex items-center justify-between gap-2">
                 <h2 className="text-lg font-black">{MUSCLES[sel].label}</h2>
                 <button onClick={() => setSel(null)} className="text-xs font-bold text-zinc-400">Cerrar</button>
               </div>
               <div className="mb-3 text-xs text-zinc-400">
-                Esta semana: <span className="font-bold text-neon">{Math.round((load[sel] || 0) * 10) / 10}</span> / {MUSCLES[sel].goal} series ponderadas
+                Esta semana: <span className="font-bold text-fire">{Math.round((load[sel] || 0) * 10) / 10}</span> / {MUSCLES[sel].goal} series ponderadas
               </div>
               {related.length ? (
                 <ul className="space-y-2">
@@ -121,8 +121,8 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
               const v = load[id] || 0, g = MUSCLES[id].goal, p = Math.min(100, (v / g) * 100)
               return (
                 <button key={id} onClick={() => setSel(id)} className="block w-full text-left">
-                  <div className="mb-1 flex justify-between text-sm"><span className={v >= g ? 'font-bold text-neon' : ''}>{MUSCLES[id].short}</span><span className="text-xs text-zinc-400">{Math.round(v * 10) / 10}/{g}</span></div>
-                  <div className="h-2 overflow-hidden rounded-full bg-bg"><motion.div className={cn('h-full rounded-full', v >= g ? 'bg-neon' : 'bg-green-700')} initial={false} animate={{ width: `${p}%` }} /></div>
+                  <div className="mb-1 flex justify-between text-sm"><span className={v >= g ? 'font-bold text-fire' : ''}>{MUSCLES[id].short}</span><span className="text-xs text-zinc-400">{Math.round(v * 10) / 10}/{g}</span></div>
+                  <div className="h-2 overflow-hidden rounded-full bg-bg"><motion.div className={cn('h-full rounded-full', v >= g ? 'bg-fire' : 'bg-fire/50')} initial={false} animate={{ width: `${p}%` }} /></div>
                 </button>
               )
             })}

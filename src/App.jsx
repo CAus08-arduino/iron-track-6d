@@ -42,6 +42,7 @@ export default function App() {
   const [state, setState] = useStore()
   const [tab, setTabRaw] = useState('train')
   const [timer, setTimer] = useState(loadTimer)
+  const [focus, setFocus] = useState(false) // pantalla completa de la serie
   const [live, setLive] = useState(false) // hay una serie en curso
   const [mapDay, setMapDay] = useState(null)
   const [cel, setCel] = useState(null)
@@ -97,9 +98,9 @@ export default function App() {
       <main className={cn('px-4', timer ? 'pb-[calc(15rem+env(safe-area-inset-bottom))]' : 'pb-[calc(7rem+env(safe-area-inset-bottom))]')}>
         {update && (
           <div className="safe-t pt-3">
-            <div className="flex items-center gap-3 rounded-2xl border border-neon/40 bg-neon/10 p-3">
-              <div className="min-w-0 flex-1 text-sm"><b className="text-neon">Nueva versión disponible</b><div className="text-zinc-400">Toca para actualizar (tus datos se conservan).</div></div>
-              <button onClick={() => location.reload()} className="h-10 shrink-0 rounded-lg bg-neon px-3 text-sm font-black text-black">Actualizar</button>
+            <div className="flex items-center gap-3 rounded-2xl border border-go/40 bg-go/10 p-3">
+              <div className="min-w-0 flex-1 text-sm"><b className="text-go">Nueva versión disponible</b><div className="text-zinc-400">Toca para actualizar (tus datos se conservan).</div></div>
+              <button onClick={() => location.reload()} className="h-10 shrink-0 rounded-lg bg-go px-3 text-sm font-black text-black">Actualizar</button>
             </div>
           </div>
         )}
@@ -116,7 +117,7 @@ export default function App() {
         {/* Entrenar no se desmonta: la serie en curso sigue aunque mires otra pestaña */}
         <div hidden={tab !== 'train'}>
           <DayView state={state} setState={setState} dayId={dayId} setDayId={setDayId} startTimer={startTimer} stopTimer={stopTimer}
-            onCelebrate={setCel} onToast={setToast} onLive={setLive} onOpenMap={(id) => { setMapDay(id); setTab('muscles') }} />
+            onCelebrate={setCel} onToast={setToast} onLive={setLive} timer={timer} setTimer={setTimer} focus={focus} setFocus={setFocus} onOpenMap={(id) => { setMapDay(id); setTab('muscles') }} />
         </div>
         {tab !== 'train' && (
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15 }}>
@@ -139,13 +140,13 @@ export default function App() {
       <DialogHost />
       <Toast msg={toast} onClose={closeToast} />
       <Celebration info={cel} onClose={() => setCel(null)} />
-      <RestTimer timer={timer} setTimer={setTimer} notify={settings.notifyRest} voice={settings.voice !== false} />
+      <RestTimer hidden={focus && tab === 'train'} onOpen={() => { setTab('train'); setFocus(true) }} timer={timer} setTimer={setTimer} notify={settings.notifyRest} voice={settings.voice !== false} />
 
       <nav className="safe-b fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto grid h-[4.5rem] max-w-xl grid-cols-4">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => setTab(id)} className={cn('relative flex flex-col items-center justify-center gap-1 text-xs font-bold', tab === id ? 'text-white' : 'text-zinc-400')} aria-current={tab === id ? 'page' : undefined}>
-              {tab === id && <motion.span layoutId="tabbar" className="absolute top-0 h-0.5 w-10 rounded-full bg-neon" />}
+              {tab === id && <motion.span layoutId="tabbar" className="absolute top-0 h-0.5 w-10 rounded-full bg-go" />}
               <Icon size={24} />{label}
             </button>
           ))}

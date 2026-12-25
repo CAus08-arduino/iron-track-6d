@@ -27,6 +27,21 @@ export function needsWeight(ex) {
   return /barra|disco|mancuerna|press|curl|remo|encogimiento|p[aá]jaros|rompecr|pullover|sentadilla|peso muerto|polea|jal[oó]n|kettlebell|pesa/i.test(ex.name) && !/sin peso/i.test(ex.name)
 }
 
+/** Con carga y sin peso apuntado. Un "0" puesto a propósito vale. */
+export function missingWeight(ex, s, d) {
+  const kg = s.kg !== '' ? s.kg : d.kg
+  return needsWeight(ex) && s.tech !== 'Calentamiento' && kg !== '0' && !num(kg)
+}
+
+/** Suma `d` a un valor escrito (o al que se ve en gris) sin bajar de 0 */
+export function bump(value, fallback, d) {
+  buzz(8)
+  return String(Math.max(0, Math.round((num(value !== '' ? value : fallback) + d) * 100) / 100))
+}
+
+/** Calor del disco (0-1) según el tiempo bajo tensión; sin objetivo, al rojo vivo a los 40 s */
+export const heatAt = (secs, target) => Math.min(1, (secs / (target || 40)) ** 0.8)
+
 /** Serie de trabajo completada (el calentamiento no cuenta para volumen, récords ni progresión) */
 export const isWork = (s) => s.done && s.tech !== 'Calentamiento'
 
@@ -198,7 +213,7 @@ export function weekInfo(sessions, routine, weekMin) {
 export const buzz = (ms = 15) => { try { navigator.vibrate?.(ms) } catch { /* sin vibración */ } }
 
 export function celebrate(small = false) {
-  const o = { colors: ['#22c55e', '#f97316', '#fafafa', '#facc15'], disableForReducedMotion: true, zIndex: 200 }
+  const o = { colors: ['#62c48f', '#ff6a2b', '#f6f0e8', '#f5b83d'], disableForReducedMotion: true, zIndex: 200 }
   if (small) return confetti({ ...o, particleCount: 50, spread: 60, origin: { y: 0.7 } })
   confetti({ ...o, particleCount: 100, spread: 85, origin: { y: 0.6 } })
   setTimeout(() => {

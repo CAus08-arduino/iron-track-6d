@@ -3,11 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, ChevronRight, CircleHelp, Copy, Dumbbell, Flame, Minus, Pencil, Play, Plus, Square, TrendingUp, Trophy, Undo2, X } from 'lucide-react'
 import { TECHNIQUES } from '../data'
 import { Badge, Card, cn } from '../ui'
-import { fmtKg, fmtMark, formatPrev, needsWeight, num, parseTarget, setDefaults, shouldProgress } from '../utils'
+import AskWeight from './AskWeight'
+import { SetBar } from './Plate'
+import { bump, fmtKg, fmtMark, formatPrev, missingWeight, num, parseTarget, setDefaults, shouldProgress } from '../utils'
 
 const isWarm = (s) => s.tech === 'Calentamiento'
-// Referencia fija: solo se desplaza al aparecer, no en cada cambio
-const showAlert = (el) => el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
 /** Cronómetro de la serie; con `total` cuenta hacia atrás */
@@ -18,18 +18,13 @@ function Clock({ t0, total }) {
   return <span className="tabular-nums">{mmss(Math.max(0, total ? Math.ceil(total - s) : Math.floor(s)))}</span>
 }
 
-const bump = (value, fallback, d) => {
-  try { navigator.vibrate?.(8) } catch { /* sin vibración */ }
-  return String(Math.max(0, Math.round((num(value !== '' ? value : fallback) + d) * 100) / 100))
-}
-
 /** Número grande con botones − / + debajo (no hace falta abrir el teclado) */
 function Stepper({ label, value, placeholder, step, inputMode, onChange, wide }) {
-  const btn = 'grid h-12 flex-1 place-items-center rounded-xl bg-card2 text-zinc-100 active:bg-neon active:text-black'
+  const btn = 'grid h-12 flex-1 place-items-center rounded-xl bg-card2 text-zinc-100 active:bg-go active:text-black'
   const input = (
     <input type="number" inputMode={inputMode} step="any" min="0" aria-label={label} value={value} placeholder={placeholder || '0'}
       onFocus={(e) => e.target.select()} onChange={(e) => onChange(e.target.value)}
-      className={cn('h-14 min-w-0 rounded-xl border border-line bg-bg text-center text-3xl font-black tabular-nums outline-none focus:border-neon placeholder:text-zinc-400', wide ? 'flex-[2]' : 'w-full')} />
+      className={cn('h-14 min-w-0 rounded-xl border border-line bg-bg text-center cast text-3xl tabular-nums outline-none focus:border-go placeholder:text-zinc-400', wide ? 'flex-[2]' : 'w-full')} />
   )
   const minus = <button type="button" aria-label={`Restar ${label}`} onClick={() => onChange(bump(value, placeholder, -step))} className={cn(btn, wide && 'h-14')}><Minus size={22} strokeWidth={3} /></button>
   const plus = <button type="button" aria-label={`Sumar ${label}`} onClick={() => onChange(bump(value, placeholder, step))} className={cn(btn, wide && 'h-14')}><Plus size={22} strokeWidth={3} /></button>
@@ -45,15 +40,15 @@ function Stepper({ label, value, placeholder, step, inputMode, onChange, wide })
 function SetRow({ s, label, d, mode, onOpen, onChange }) {
   const kg = s.kg !== '' ? s.kg : d.kg, reps = s.reps !== '' ? s.reps : d.reps
   const step = mode === 'time' ? 5 : 1
-  const small = 'grid h-11 w-10 shrink-0 place-items-center rounded-lg bg-card2 text-zinc-200 active:bg-neon active:text-black'
+  const small = 'grid h-11 w-10 shrink-0 place-items-center rounded-lg bg-card2 text-zinc-200 active:bg-go active:text-black'
   return (
     <div className={cn('flex min-h-14 items-center gap-1.5 py-1.5')}>
       <button onClick={onOpen} aria-label={`Abrir ${label}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left">
-        <span className={cn('grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black', s.done ? 'bg-neon text-black' : isWarm(s) ? 'bg-yellow-400/15 text-yellow-400' : 'bg-card2 text-zinc-400')}>
+        <span className={cn('grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black', s.done ? 'bg-neon text-black' : isWarm(s) ? 'bg-gold/15 text-gold' : 'bg-card2 text-zinc-400')}>
           {s.done ? <Check size={16} strokeWidth={4} /> : isWarm(s) ? <Flame size={14} /> : label.replace(/\D/g, '')}
         </span>
         <span className="min-w-0">
-          <span className="flex items-center gap-1.5 text-xs text-zinc-400">{label}{s.done && s.pr && <span className="flex items-center gap-1 rounded bg-yellow-400 px-1.5 text-xs font-black text-black"><Trophy size={11} />PR</span>}</span>
+          <span className="flex items-center gap-1.5 text-xs text-zinc-400">{label}{s.done && s.pr && <span className="flex items-center gap-1 rounded bg-gold px-1.5 text-xs font-black text-black"><Trophy size={11} />PR</span>}</span>
           <span className={cn('block truncate font-bold tabular-nums', !s.done && 'text-zinc-400')}>{num(kg) || num(reps) ? fmtMark(kg, reps, mode) : 'Pendiente'}</span>
         </span>
       </button>
@@ -67,7 +62,7 @@ function SetRow({ s, label, d, mode, onOpen, onChange }) {
   )
 }
 
-export default function ExerciseCard({ ex, index, sets, prev, editing, current, onChange, onToggle, onBar, onEdit, onGuide, onAdd, onRemove, onApplyKg, onCopy, live, onStart, onFinish, onCancel }) {
+export default function ExerciseCard({ ex, index, sets, prev, editing, current, onChange, onToggle, onBar, onEdit, onGuide, onAdd, onRemove, onApplyKg, onCopy, live, onStart, onFinish, onCancel, onExpand }) {
   const [userOpen, setUserOpen] = useState(null)
   const [picked, setPicked] = useState(null)
   const [ask, setAsk] = useState(null) // falta el peso: acción que se quedó esperando
@@ -91,8 +86,7 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
   let wi = -1
   // Con carga y sin peso apuntado se pregunta antes; un "0" puesto a propósito vale
   const guard = (s, d, i, mode) => {
-    const kg = s.kg !== '' ? s.kg : d.kg
-    if (needsWeight(ex) && !isWarm(s) && kg !== '0' && !num(kg)) setAsk({ i, mode })
+    if (missingWeight(ex, s, d)) setAsk({ i, mode })
     else if (mode === 'mark') onToggle(i)
     else onStart(i)
   }
@@ -133,9 +127,11 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
               <button onClick={() => onApplyKg(suggested)} className="mt-2 flex min-h-12 w-full items-center gap-2.5 rounded-xl bg-card2 px-3 py-2 text-left text-sm active:scale-[.98]">
                 <TrendingUp size={20} className="shrink-0 text-neon" />
                 <span className="flex-1"><b>¡Sube de peso!</b> <span className="text-zinc-300">Llegaste al tope en todas.</span></span>
-                <span className="shrink-0 rounded-lg bg-neon/15 px-2.5 py-1.5 font-black text-neon">Usar {fmtKg(suggested)} kg</span>
+                <span className="shrink-0 rounded-lg bg-go/15 px-2.5 py-1.5 font-black text-go">Usar {fmtKg(suggested)} kg</span>
               </button>
             )}
+
+            <SetBar total={Math.max(ex.sets, sets.filter((x) => !isWarm(x)).length)} done={workDone} className="mt-3 max-h-14" />
 
             <div className="mt-3 divide-y divide-line border-t border-line">
               {sets.map((s, i) => {
@@ -151,10 +147,10 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
                   <div key={i} id={L ? 'set-live' : undefined}
                     className={cn(L ? 'rounded-2xl bg-fire/10 p-3' : 'py-2', L?.phase === 'run' && 'live-glow')}>
                     <div className="mb-2 flex items-center gap-2">
-                      <span className={cn('flex items-center gap-1.5 font-black', warm ? 'text-yellow-400' : 'text-zinc-100')}>
+                      <span className={cn('flex items-center gap-1.5 font-black', warm ? 'text-gold' : 'text-zinc-100')}>
                         {warm && <Flame size={16} />}{label}{!warm && !extra && <span className="font-semibold text-zinc-400">de {ex.sets}</span>}
                       </span>
-                      {s.done && s.pr && <span className="flex items-center gap-1 rounded-md bg-yellow-400 px-2 py-0.5 text-xs font-black text-black"><Trophy size={13} /> NUEVO PR</span>}
+                      {s.done && s.pr && <span className="flex items-center gap-1 rounded-md bg-gold px-2 py-0.5 text-xs font-black text-black"><Trophy size={13} /> NUEVO PR</span>}
                       {!L && picked !== null && <button onClick={() => setPicked(null)} className="ml-auto h-9 px-2 text-sm font-bold text-zinc-400">Cerrar</button>}
                     </div>
 
@@ -163,7 +159,7 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
                         <div className="flex h-28 flex-1 items-center justify-center rounded-xl bg-fire/15" aria-live="assertive">
                           <AnimatePresence mode="popLayout">
                             <motion.span key={L.n} initial={{ scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
-                              className="text-7xl font-black text-fire">{L.n}</motion.span>
+                              className="cast text-7xl text-fire">{L.n}</motion.span>
                           </AnimatePresence>
                         </div>
                         <button onClick={onCancel} className="h-28 w-24 rounded-xl bg-card2 text-sm font-bold text-zinc-300 active:scale-95">Cancelar</button>
@@ -172,15 +168,15 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
                       <>
                         <div className="py-1 text-center">
                           <div className="text-sm font-bold text-fire">{L.target ? 'Aguanta' : 'Bajo tensión'}</div>
-                          <div className="text-6xl font-black leading-tight">{L.target ? <Clock t0={L.t0} total={L.target} /> : <Clock t0={L.t0} />}</div>
+                          <div className="cast text-5xl leading-tight">{L.target ? <Clock t0={L.t0} total={L.target} /> : <Clock t0={L.t0} />}</div>
                           <div className="text-sm text-zinc-300">
                             Objetivo: {L.target ? `${L.target} s` : <>{num(s.kg !== '' ? s.kg : d.kg) > 0 && `${fmtKg(num(s.kg !== '' ? s.kg : d.kg))} kg × `}{ex.reps}</>}
                           </div>
                         </div>
-                        <button onClick={onFinish} className="mt-2 flex h-20 w-full items-center justify-center gap-2 rounded-xl bg-fire text-xl font-black text-black active:scale-[.98]">
+                        <button onClick={onFinish} className="mt-2 flex h-20 w-full items-center justify-center gap-2 rounded-xl bg-fire cast text-lg text-black active:scale-[.98]">
                           <Square size={22} fill="currentColor" /> TERMINAR SERIE
                         </button>
-                        <button onClick={onCancel} className="mt-1 h-11 w-full text-sm font-semibold text-zinc-400">Cancelar sin guardar</button>
+                        <div className="mt-1 flex"><button onClick={onCancel} className="h-11 flex-1 text-sm font-semibold text-zinc-300">Cancelar</button><button onClick={onExpand} className="h-11 flex-1 text-sm font-semibold text-zinc-300">Pantalla completa</button></div>
                       </>
                     ) : (
                       <>
@@ -198,13 +194,7 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
                           </div>
                         )}
                         {ask?.i === i && !num(s.kg) && (
-                          <div role="alert" ref={showAlert} className="mt-3 rounded-xl border border-fire/60 bg-fire/10 p-3">
-                            <p className="text-sm"><b>Falta el peso.</b> Apúntalo arriba o arma la barra; así cuenta para tus récords.</p>
-                            <div className="mt-2.5 flex gap-2">
-                              <button onClick={() => { setAsk(null); onBar(i) }} className="h-11 flex-1 rounded-xl bg-fire text-sm font-black text-black active:scale-95">Armar barra</button>
-                              <button onClick={() => { onChange(i, { kg: '0' }); setAsk({ ...ask, ok: true }) }} className="h-11 flex-1 rounded-xl bg-card2 text-sm font-bold active:scale-95">Va sin peso</button>
-                            </div>
-                          </div>
+                          <AskWeight onBar={() => { setAsk(null); onBar(i) }} onNone={() => { onChange(i, { kg: '0' }); setAsk({ ...ask, ok: true }) }} />
                         )}
                         {s.done ? (
                           <button onClick={() => onToggle(i)} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-card2 font-bold text-zinc-200 active:scale-[.98]">
@@ -213,11 +203,11 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
                         ) : (
                           <div className="mt-3 flex gap-2">
                             <button onClick={() => guard(s, d, i, 'start')} aria-label={`Iniciar ${label}`}
-                              className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl bg-neon text-xl font-black text-black active:scale-[.98]">
+                              className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl bg-go cast text-xl text-black active:scale-[.98]">
                               <Play size={24} fill="currentColor" /> INICIAR
                             </button>
                             <button onClick={() => guard(s, d, i, 'mark')} aria-label={`Marcar ${label} hecha sin cronómetro`}
-                              className="flex h-16 w-20 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-neon/50 text-xs font-bold text-neon active:bg-neon active:text-black">
+                              className="flex h-16 w-20 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-neon/50 text-xs font-bold text-neon active:bg-go active:text-black">
                               <Check size={24} strokeWidth={3} />Ya la hice
                             </button>
                           </div>
@@ -228,7 +218,7 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
                           {(warm || extra) && <button onClick={() => onRemove(i)} aria-label={`Quitar ${label}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-950 text-red-400"><X size={18} /></button>}
                         </div>
                         <select value={s.tech} onChange={(e) => onChange(i, { tech: e.target.value })} aria-label="Ritmo de la serie"
-                          className={cn('mt-2 h-11 w-full rounded-xl border border-line bg-bg px-3 text-sm', warm ? 'text-yellow-400' : s.tech !== 'Normal' ? 'text-zinc-100' : 'text-zinc-400')}>
+                          className={cn('mt-2 h-11 w-full rounded-xl border border-line bg-bg px-3 text-sm', warm ? 'text-gold' : s.tech !== 'Normal' ? 'text-zinc-100' : 'text-zinc-400')}>
                           {TECHNIQUES.map((x) => <option key={x} value={x}>{x === 'Normal' ? 'Ritmo normal' : x}</option>)}
                         </select>
                       </>
@@ -239,7 +229,7 @@ export default function ExerciseCard({ ex, index, sets, prev, editing, current, 
             </div>
             {!live && (
               <div className="mt-2 flex gap-2">
-                <button onClick={() => onAdd('warm')} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-yellow-400 active:bg-card2"><Flame size={16} /> Calentamiento</button>
+                <button onClick={() => onAdd('warm')} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-gold active:bg-card2"><Flame size={16} /> Calentamiento</button>
                 <button onClick={() => onAdd('extra')} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-zinc-400 active:bg-card2"><Plus size={16} /> Serie extra</button>
               </div>
             )}
