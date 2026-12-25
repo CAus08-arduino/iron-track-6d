@@ -35,11 +35,11 @@ export default function BarBuilder({ initialKg, settings, onBarChange, onApply, 
         <button onClick={onClose} aria-label="Cerrar" className="grid h-11 w-11 place-items-center rounded-xl bg-card2"><X /></button>
       </div>
 
-      <div className="mb-1 text-xs uppercase tracking-wider text-zinc-400">1 · Tu barra</div>
+      <div className="mb-1 text-sm font-semibold text-zinc-300">Tu barra</div>
       <div className="mb-4 grid grid-cols-2 gap-2">
         {BAR_OPTIONS.map((o) => (
           <motion.button key={o.kg} whileTap={{ scale: 0.96 }} onClick={() => pickBar(o.kg)}
-            className={`rounded-xl px-3 py-2.5 text-left ${bar === o.kg ? 'bg-neon text-black' : 'bg-card2 text-zinc-200'}`}>
+            className={`rounded-xl px-3 py-2.5 text-left ${bar === o.kg ? 'bg-zinc-100 text-black' : 'bg-card2 text-zinc-200'}`}>
             <div className="text-sm font-bold leading-tight">{o.label}</div>
             <div className="text-lg font-black">{o.sub}</div>
           </motion.button>
@@ -61,10 +61,10 @@ export default function BarBuilder({ initialKg, settings, onBarChange, onApply, 
             </g>
           ))}
         </svg>
-        <div className="-mt-1 pb-1 text-center text-[11px] text-zinc-500">Los discos se ponen a un lado y se duplican en el otro</div>
+        <div className="-mt-1 pb-1 text-center text-xs text-zinc-400">Los discos se ponen a un lado y se duplican en el otro</div>
       </div>
 
-      <div className="mb-1 mt-4 text-xs uppercase tracking-wider text-zinc-400">2 · Toca los discos de un lado</div>
+      <div className="mb-1 mt-4 text-sm font-semibold text-zinc-300">Toca los discos de un lado</div>
       <div className="grid grid-cols-3 gap-2">
         {PLATES.map((p) => (
           <motion.button key={p} whileTap={{ scale: 0.92 }} onClick={() => plates.length < 12 && setPlates([...plates, p])}
@@ -78,11 +78,13 @@ export default function BarBuilder({ initialKg, settings, onBarChange, onApply, 
         <Button variant="secondary" className="h-12" disabled={!plates.length} onClick={() => setPlates([])}><RotateCcw size={18} /> Limpiar</Button>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-line bg-bg p-3 text-center">
-        <div className="text-sm text-zinc-400">({fmtKg(side)} × 2) + {fmtKg(bar)} =</div>
-        <div className="text-5xl font-black tabular-nums text-neon">{fmtKg(total)} <span className="text-2xl">kg</span></div>
+      <div className="sticky -bottom-5 -mx-5 mt-4 flex items-center gap-4 border-t border-line bg-card px-5 pb-5 pt-3">
+        <div aria-live="polite">
+          <div className="text-4xl font-black leading-none tabular-nums">{fmtKg(total)} <span className="text-lg">kg</span></div>
+          <div className="mt-1 text-xs tabular-nums text-zinc-400">{fmtKg(side)} por lado + barra {fmtKg(bar)}</div>
+        </div>
+        <Button className="h-16 flex-1 text-lg" onClick={() => onApply(total)}><Check /> Usar</Button>
       </div>
-      <Button className="mt-3 h-16 w-full text-lg" onClick={() => onApply(total)}><Check /> Aplicar este peso</Button>
     </div>
   )
 }

@@ -25,15 +25,15 @@ export default function StreakCalendar({ state }) {
   return (
     <Card className="p-4">
       <div className="mb-3 flex items-center gap-2">
-        <h2 className="flex flex-1 items-center gap-2 font-bold"><CalendarDays size={18} className="text-neon" /> Calendario de racha</h2>
-        <div className="flex items-center gap-1.5 rounded-lg bg-fire/15 px-2.5 py-1 text-sm font-black text-fire"><Flame size={16} /> {streak} {streak === 1 ? 'semana' : 'semanas'}</div>
+        <h2 className="flex flex-1 items-center gap-2 font-bold"><CalendarDays size={18} className="text-zinc-400" /> Calendario</h2>
+        <div className="flex items-center gap-1.5 rounded-lg bg-fire/15 px-2.5 py-1 text-sm font-black text-fire"><Flame size={16} /> Racha: {streak} sem</div>
       </div>
       <div className="mb-2 flex items-center justify-between">
         <button aria-label="Mes anterior" onClick={() => setOff((o) => o - 1)} className="grid h-10 w-10 place-items-center rounded-lg bg-card2"><ChevronLeft size={20} /></button>
         <div className="font-bold">{MONTHS[first.getMonth()]} {first.getFullYear()}</div>
         <button aria-label="Mes siguiente" disabled={off >= 0} onClick={() => setOff((o) => o + 1)} className="grid h-10 w-10 place-items-center rounded-lg bg-card2 disabled:opacity-30"><ChevronRight size={20} /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase text-zinc-500">
+      <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-zinc-400">
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <div key={d}>{d}</div>)}
       </div>
       <div className="mt-1.5 grid grid-cols-7 gap-1.5">
@@ -42,8 +42,8 @@ export default function StreakCalendar({ state }) {
           const k = monthKey(i + 1), c = counts[k] || 0
           return (
             <div key={k} title={c ? `${c} sesión(es)` : ''}
-              className={cn('grid aspect-square place-items-center rounded-md text-[11px] font-bold',
-                c ? (c > 1 ? 'bg-neon text-black shadow shadow-neon/40' : 'bg-neon/80 text-black') : 'bg-card2 text-zinc-500',
+              className={cn('grid aspect-square place-items-center rounded-md text-xs font-bold',
+                c ? (c > 1 ? 'bg-neon text-black' : 'bg-neon/80 text-black') : 'bg-card2 text-zinc-400',
                 k === todayKey && 'ring-2 ring-fire')}>
               {i + 1}
             </div>

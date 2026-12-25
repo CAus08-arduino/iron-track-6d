@@ -21,6 +21,12 @@ export function parseTarget(reps = '') {
   return { mode: 'free' }
 }
 
+/** ¿El ejercicio se hace con carga? (para no guardar por despiste una serie con 0 kg) */
+export function needsWeight(ex) {
+  if (['time', 'fail'].includes(parseTarget(ex.reps).mode)) return false
+  return /barra|disco|mancuerna|press|curl|remo|encogimiento|p[aá]jaros|rompecr|pullover|sentadilla|peso muerto|polea|jal[oó]n|kettlebell|pesa/i.test(ex.name) && !/sin peso/i.test(ex.name)
+}
+
 /** Serie de trabajo completada (el calentamiento no cuenta para volumen, récords ni progresión) */
 export const isWork = (s) => s.done && s.tech !== 'Calentamiento'
 
@@ -140,6 +146,26 @@ export function countPRs(sessions) {
     }
   }
   return prs
+}
+
+/** Compara la última sesión de cada ejercicio con la anterior: peso, y a igual peso las reps o segundos */
+export function trends(sessions, routine) {
+  const out = []
+  for (const ex of routine.flatMap((d) => d.exercises)) {
+    const best = []
+    for (const s of sessions) {
+      const w = (s.entries[ex.id] || []).filter(isWork)
+      if (!w.length) continue
+      const kg = Math.max(...w.map((x) => num(x.kg)))
+      const reps = Math.max(...w.filter((x) => num(x.kg) === kg).map((x) => num(x.reps)))
+      if (kg || reps) best.push({ kg, reps, date: s.date })
+    }
+    if (best.length < 2) continue
+    const [a, b] = best.slice(-2)
+    const dk = b.kg - a.kg, dr = b.reps - a.reps
+    out.push({ ex, prev: a, last: b, dk, dr, dir: Math.sign(dk || dr) })
+  }
+  return out.sort((x, y) => y.last.date.localeCompare(x.last.date))
 }
 
 /** Datos semanales: racha, días completados esta semana y semanas perfectas */

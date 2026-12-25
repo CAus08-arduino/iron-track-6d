@@ -41,27 +41,27 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
 
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-card p-1">
         {[['Semana', !day, () => setMapDay(null)], ['Por día', !!day, () => setMapDay(mapDay || routine[0].id)]].map(([l, on, fn]) => (
-          <button key={l} onClick={fn} className={cn('h-11 rounded-lg font-bold transition-colors', on ? 'bg-neon text-black' : 'text-zinc-400')}>{l}</button>
+          <button key={l} onClick={fn} className={cn('h-11 rounded-lg font-bold transition-colors', on ? 'bg-zinc-100 text-black' : 'text-zinc-400')}>{l}</button>
         ))}
       </div>
       {day && (
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
           {routine.map((d) => (
             <button key={d.id} onClick={() => setMapDay(d.id)}
-              className={cn('h-12 min-w-12 shrink-0 rounded-xl px-3 font-black', d.id === day.id ? 'bg-fire text-black' : 'bg-card text-zinc-300')}>{d.weekday.slice(0, 3)}</button>
+              className={cn('h-12 min-w-12 shrink-0 rounded-xl px-3 font-black', d.id === day.id ? 'bg-zinc-100 text-black' : 'bg-card text-zinc-300')}>{d.weekday.slice(0, 3)}</button>
           ))}
         </div>
       )}
 
       <Card className="bg-bg p-3">
         <div className="mb-1 text-center text-sm font-bold">
-          {day ? <>{day.weekday} · <span className="text-fire">{day.title}</span></> : 'Series ponderadas de esta semana'}
+          {day ? <>{day.weekday} · <span>{day.title}</span></> : 'Series ponderadas de esta semana'}
         </div>
         <div className="grid grid-cols-2 gap-1">
           {['front', 'back'].map((v) => (
             <div key={v} className="flex flex-col items-center">
               <BodyMap view={v} states={states} selected={sel} onSelect={setSel} width={168} />
-              <span className="mt-1 text-xs font-black uppercase tracking-[0.25em] text-zinc-500">{v === 'front' ? 'Frente' : 'Espalda'}</span>
+              <span className="mt-1 text-xs font-black text-zinc-400">{v === 'front' ? 'Frente' : 'Espalda'}</span>
             </div>
           ))}
         </div>
@@ -88,26 +88,26 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
                 <ul className="space-y-2">
                   {related.map(({ ex, role, day: d, record }) => (
                     <li key={ex.id} className="flex items-center gap-3 rounded-xl bg-bg p-3">
-                      <Dumbbell size={18} className={role === 'Principal' ? 'text-neon' : 'text-zinc-500'} />
+                      <Dumbbell size={18} className={role === 'Principal' ? 'text-zinc-100' : 'text-zinc-400'} />
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-bold leading-snug">{ex.name}</div>
                         <div className="mt-1 flex flex-wrap gap-1.5">
-                          <Badge className={role === 'Principal' ? 'bg-neon/15 text-neon' : 'bg-card2 text-zinc-300'}>{role}</Badge>
+                          <Badge className={role === 'Principal' ? 'bg-zinc-100 text-black' : 'bg-card2 text-zinc-300'}>{role}</Badge>
                           <Badge className="bg-card2 text-zinc-300">{d.weekday.slice(0, 3)} · {ex.sets}×{ex.reps}</Badge>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="flex items-center justify-end gap-1 text-[11px] uppercase text-zinc-500"><Trophy size={11} /> Récord</div>
+                        <div className="flex items-center justify-end gap-1 text-xs text-zinc-400"><Trophy size={11} /> Récord</div>
                         <div className="font-black tabular-nums">{record ? fmtMark(record.kg, record.reps, parseTarget(ex.reps).mode) : '—'}</div>
                       </div>
                     </li>
                   ))}
                 </ul>
-              ) : <p className="text-sm text-zinc-500">Ningún ejercicio de tu rutina trabaja este músculo.</p>}
+              ) : <p className="text-sm text-zinc-400">Ningún ejercicio de tu rutina trabaja este músculo.</p>}
             </Card>
           </motion.div>
         ) : (
-          <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center text-sm text-zinc-500">
+          <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center text-sm text-zinc-400">
             Toca un músculo para ver tus ejercicios y tu récord.
           </motion.p>
         )}
@@ -122,7 +122,7 @@ export default function MusclesTab({ state, mapDay, setMapDay }) {
               return (
                 <button key={id} onClick={() => setSel(id)} className="block w-full text-left">
                   <div className="mb-1 flex justify-between text-sm"><span className={v >= g ? 'font-bold text-neon' : ''}>{MUSCLES[id].short}</span><span className="text-xs text-zinc-400">{Math.round(v * 10) / 10}/{g}</span></div>
-                  <div className="h-2 overflow-hidden rounded-full bg-bg"><motion.div className={cn('h-full rounded-full', v >= g ? 'bg-neon shadow-[0_0_10px_#22c55e]' : 'bg-green-700')} initial={false} animate={{ width: `${p}%` }} /></div>
+                  <div className="h-2 overflow-hidden rounded-full bg-bg"><motion.div className={cn('h-full rounded-full', v >= g ? 'bg-neon' : 'bg-green-700')} initial={false} animate={{ width: `${p}%` }} /></div>
                 </button>
               )
             })}

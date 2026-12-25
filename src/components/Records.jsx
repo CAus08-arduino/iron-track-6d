@@ -21,13 +21,13 @@ export default function Records({ state }) {
             <li key={id} className="flex items-center gap-3 rounded-xl bg-bg px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-bold">{exs[id]?.name || 'Ejercicio eliminado'}</div>
-                <div className="text-xs text-zinc-500">{fmtDate(r.date)}</div>
+                <div className="text-xs text-zinc-400">{fmtDate(r.date)}</div>
               </div>
               <div className="shrink-0 text-right font-black tabular-nums text-yellow-400">{fmtMark(r.kg, r.reps, parseTarget(exs[id]?.reps).mode)}</div>
             </li>
           ))}
         </ul>
-      ) : <p className="py-6 text-center text-sm text-zinc-500">Tus mejores marcas aparecerán aquí cuando guardes sesiones.</p>}
+      ) : <p className="py-6 text-center text-sm text-zinc-400">Tus mejores marcas aparecerán aquí cuando guardes sesiones.</p>}
       {list.length > 5 && <button onClick={() => setAll((v) => !v)} className="mt-2 h-11 w-full text-sm font-bold text-zinc-400">{all ? 'Ver menos' : `Ver todos (${list.length})`}</button>}
     </Card>
   )

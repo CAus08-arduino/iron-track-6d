@@ -290,10 +290,10 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
               const on = d.id === day.id, done = week.thisDays.includes(d.id), going = !!drafts[d.id]?._start
               return (
                 <button key={d.id} ref={on ? tabRef : null} onClick={() => goDay(d.id)} aria-pressed={on} aria-label={`${d.weekday}: ${d.title}${done ? ' (hecho esta semana)' : ''}`}
-                  className={cn('flex h-13 min-w-10 flex-1 shrink-0 flex-col items-center justify-center rounded-xl active:scale-95', on ? 'bg-neon text-black' : 'bg-card text-zinc-300')}>
+                  className={cn('flex h-13 min-w-10 flex-1 shrink-0 flex-col items-center justify-center rounded-xl active:scale-95', on ? 'bg-zinc-100 text-black' : 'bg-card text-zinc-300')}>
                   <span className="text-sm font-black">{d.weekday.slice(0, 3)}</span>
                   <span className="grid h-4 place-items-center">
-                    {done ? <Check size={14} strokeWidth={4} className={on ? '' : 'text-neon'} /> : <i className={cn('h-1.5 w-1.5 rounded-full', going ? 'bg-fire' : on ? 'bg-black/30' : 'bg-zinc-600')} />}
+                    {done ? <Check size={14} strokeWidth={4} className={on ? 'text-green-700' : 'text-neon'} /> : <i className={cn('h-1.5 w-1.5 rounded-full', going ? 'bg-fire' : on ? 'bg-black/30' : 'bg-zinc-600')} />}
                   </span>
                 </button>
               )
@@ -302,7 +302,7 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
           <button disabled={!voiceSupported()} aria-pressed={voiceOn}
             aria-label={voiceOn ? 'Silenciar voz del coach' : 'Activar voz del coach'}
             onClick={() => { const v = !voiceOn; setState((s) => ({ ...s, settings: { ...s.settings, voice: v } })); if (v) testVoice().then((r) => { if (!r.ok) notify(r.msg) }); else stopSpeak() }}
-            className={cn('grid h-13 w-12 shrink-0 place-items-center rounded-xl active:scale-95 disabled:opacity-40', voiceOn ? 'bg-neon/15 text-neon' : 'bg-card text-zinc-500')}>
+            className={cn('grid h-13 w-12 shrink-0 place-items-center rounded-xl active:scale-95 disabled:opacity-40', voiceOn ? 'bg-card text-zinc-100' : 'bg-card text-zinc-400')}>
             {voiceOn ? <Volume2 size={24} /> : <VolumeX size={24} />}
           </button>
         </div>
@@ -360,9 +360,9 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs text-zinc-400">Hoy trabajas</div>
-                    <div className="text-sm font-bold leading-snug text-neon">{mainMuscles.join(', ') || '—'}</div>
+                    <div className="text-sm font-bold leading-snug">{mainMuscles.join(', ') || '—'}</div>
                   </div>
-                  <ChevronRight className="shrink-0 text-zinc-500" />
+                  <ChevronRight className="shrink-0 text-zinc-400" />
                 </Card>
               </button>
               <WarmupChecklist checked={draft._warm || []} onToggle={(i) => patchDraft((d) => { const w = [...(d._warm || [])]; w[i] = !w[i]; return { ...d, _warm: w } })} />
@@ -388,8 +388,9 @@ export default function DayView({ state, setState, dayId, setDayId, startTimer, 
             </Button>
           )}
 
-          <Button variant={anyDone ? 'default' : 'secondary'} className="mt-5 h-16 w-full text-lg" onClick={finish}><CheckCheck /> Finalizar sesión</Button>
-          {inSession && !live && <button onClick={discard} className="mt-1 h-11 w-full text-sm font-semibold text-zinc-500">Descartar sesión</button>}
+          <Button variant={doneSets >= totalSets && anyDone ? 'default' : 'secondary'} className="mt-5 h-16 w-full text-lg" onClick={finish}><CheckCheck /> Finalizar sesión</Button>
+          {anyDone && doneSets < totalSets && <p className="mt-2 text-center text-sm text-zinc-400">{totalSets - doneSets === 1 ? 'Te falta 1 serie' : `Te faltan ${totalSets - doneSets} series`}. Puedes finalizar igual.</p>}
+          {inSession && !live && <button onClick={discard} className="mt-1 h-11 w-full text-sm font-semibold text-zinc-400">Descartar sesión</button>}
         </motion.div>
       </AnimatePresence>
 

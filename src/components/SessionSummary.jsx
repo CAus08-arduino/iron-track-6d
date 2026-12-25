@@ -9,7 +9,7 @@ function Tile({ icon: Icon, label, value, unit, color }) {
     <div className="rounded-2xl border border-line bg-bg p-4">
       <Icon size={20} className={color} />
       <div className="mt-2 text-3xl font-black tabular-nums">{value}<span className="ml-1 text-sm font-bold text-zinc-400">{unit}</span></div>
-      <div className="text-[11px] uppercase tracking-wider text-zinc-400">{label}</div>
+      <div className="text-xs text-zinc-400">{label}</div>
     </div>
   )
 }
@@ -26,15 +26,14 @@ export default function SessionSummary({ data, onClose }) {
       {d && (
         <div>
           <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 12 }} className="text-center">
-            <div className="text-xs font-bold uppercase tracking-[0.25em] text-fire">Sesión completada</div>
-            <h2 className="mt-1 text-3xl font-black text-neon" style={{ textShadow: '0 0 24px rgba(34,197,94,.55)' }}>¡Bestial!</h2>
+            <h2 className="mt-1 text-3xl font-black text-neon">¡Bestial!</h2>
             <p className="mt-1 text-sm text-zinc-400">{d.title} · {d.sets} series</p>
           </motion.div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <Tile icon={Clock} color="text-neon" label="Tiempo total" value={fmtDuration(d.ms)} />
-            <Tile icon={Weight} color="text-fire" label="Volumen" value={d.volume.toLocaleString('es-ES')} unit="kg" />
-            <Tile icon={Flame} color="text-fire" label="Calorías estimadas" value={d.kcal} unit="kcal" />
+            <Tile icon={Clock} color="text-zinc-400" label="Tiempo total" value={fmtDuration(d.ms)} />
+            {d.volume > 0 ? <Tile icon={Weight} color="text-zinc-400" label="Peso levantado" value={d.volume.toLocaleString('es-ES')} unit="kg" /> : <Tile icon={Weight} color="text-zinc-400" label="Series hechas" value={d.sets} />}
+            <Tile icon={Flame} color="text-zinc-400" label="Calorías estimadas" value={d.kcal} unit="kcal" />
             <Tile icon={Trophy} color="text-yellow-400" label="Récords nuevos" value={d.prs.length} />
           </div>
           {d.prs.length > 0 && (
@@ -47,7 +46,7 @@ export default function SessionSummary({ data, onClose }) {
             <HeartPulse /> Abrir Samsung Health
           </a>
           <Button variant="secondary" className="mt-2 w-full" onClick={copy}>{copied ? '¡Copiado! Pégalo en Samsung Health' : 'Copiar resumen'}</Button>
-          <p className="mt-2 text-center text-[11px] text-zinc-500">Samsung Health no permite recibir datos de otras apps: copia el resumen y regístralo allí. Las calorías son una estimación (≈5 MET).</p>
+          <p className="mt-2 text-center text-xs text-zinc-400">Samsung Health no permite recibir datos de otras apps: copia el resumen y regístralo allí. Las calorías son una estimación (≈5 MET).</p>
           <Button variant="outline" className="mt-3 w-full" onClick={onClose}>Cerrar</Button>
         </div>
       )}

@@ -122,7 +122,7 @@ export default function App() {
           <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15 }}>
             {tab === 'muscles' && <MusclesTab state={state} mapDay={mapDay} setMapDay={setMapDay} />}
             {tab === 'stats' && (
-              <Suspense fallback={<div className="py-20 text-center text-zinc-500">Cargando gráficas…</div>}>
+              <Suspense fallback={<div className="py-20 text-center text-zinc-400">Cargando gráficas…</div>}>
                 <Stats state={state} setState={setState} />
               </Suspense>
             )}
@@ -144,8 +144,8 @@ export default function App() {
       <nav className="safe-b fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto grid h-[4.5rem] max-w-xl grid-cols-4">
           {tabs.map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => setTab(id)} className={cn('relative flex flex-col items-center justify-center gap-1 text-xs font-bold', tab === id ? 'text-neon' : 'text-zinc-400')} aria-current={tab === id ? 'page' : undefined}>
-              {tab === id && <motion.span layoutId="tabbar" className="absolute top-0 h-0.5 w-10 rounded-full bg-neon shadow-[0_0_8px_#22c55e]" />}
+            <button key={id} onClick={() => setTab(id)} className={cn('relative flex flex-col items-center justify-center gap-1 text-xs font-bold', tab === id ? 'text-white' : 'text-zinc-400')} aria-current={tab === id ? 'page' : undefined}>
+              {tab === id && <motion.span layoutId="tabbar" className="absolute top-0 h-0.5 w-10 rounded-full bg-neon" />}
               <Icon size={24} />{label}
             </button>
           ))}

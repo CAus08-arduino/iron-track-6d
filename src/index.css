@@ -29,8 +29,11 @@ input[type=number] { -moz-appearance: textfield; }
 .no-scrollbar { scrollbar-width: none; }
 button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--color-neon); outline-offset: 2px; }
 button { touch-action: manipulation; }
-/* Serie en curso: el halo late solo con opacidad, sin repintar toda la tarjeta */
+/* Serie en curso: el borde late solo con opacidad */
 .live-glow { position: relative; }
-.live-glow::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 22px #f97316aa; pointer-events: none; animation: glow 1.4s ease-in-out infinite; }
+.live-glow::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 3px solid var(--color-fire); pointer-events: none; animation: glow 1.4s ease-in-out infinite; }
 @keyframes glow { 50% { opacity: .15 } }
 @media (prefers-reduced-motion: reduce) { .live-glow::after, .pop { animation: none } }
+h1, h2, h3 { text-wrap: balance; }
+input, textarea { caret-color: var(--color-neon); }
+::selection { background: var(--color-neon); color: #000; }

@@ -11,7 +11,7 @@ import logo from '../assets/logo.webp'
 function Toggle({ on, onChange, label, hint }) {
   return (
     <button onClick={() => onChange(!on)} role="switch" aria-checked={on} className="flex w-full items-center gap-3 rounded-xl bg-bg p-3 text-left">
-      <div className="min-w-0 flex-1"><div className="text-sm font-bold">{label}</div>{hint && <div className="text-xs text-zinc-500">{hint}</div>}</div>
+      <div className="min-w-0 flex-1"><div className="text-sm font-bold">{label}</div>{hint && <div className="text-xs text-zinc-400">{hint}</div>}</div>
       <span className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-neon' : 'bg-zinc-700')}>
         <span className={cn('absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all', on ? 'left-[1.4rem]' : 'left-0.5')} />
       </span>
@@ -88,17 +88,17 @@ export default function Settings({ state, setState }) {
       <section className="space-y-4 rounded-2xl border border-line bg-card p-4">
         <h2 className="font-bold">Equipo</h2>
         <div>
-          <div className="mb-1 text-xs uppercase text-zinc-400">Barra por defecto (constructor de barra)</div>
+          <div className="mb-1 text-xs text-zinc-400">Barra por defecto (constructor de barra)</div>
           <div className="grid grid-cols-2 gap-2">
             {BAR_OPTIONS.map((o) => (
               <button key={o.kg} onClick={() => set({ barKg: o.kg })}
-                className={`rounded-xl px-3 py-2.5 text-left ${state.settings.barKg === o.kg ? 'bg-neon text-black' : 'bg-card2'}`}>
+                className={`rounded-xl px-3 py-2.5 text-left ${state.settings.barKg === o.kg ? 'bg-zinc-100 text-black' : 'bg-card2'}`}>
                 <div className="text-sm font-bold leading-tight">{o.label}</div><div className="text-lg font-black">{o.sub}</div>
               </button>
             ))}
           </div>
         </div>
-        <label className="block text-xs uppercase text-zinc-400">Sesiones mínimas por semana para la racha
+        <label className="block text-xs text-zinc-400">Sesiones mínimas por semana para la racha
           <input type="number" inputMode="numeric" min="1" max="7" value={state.settings.weekMin}
             onChange={(e) => set({ weekMin: Math.min(7, Math.max(1, parseInt(e.target.value, 10) || 1)) })}
             className="mt-1 h-12 w-full rounded-xl border border-line bg-bg px-3 text-base text-white outline-none focus:border-neon" />
@@ -116,18 +116,18 @@ export default function Settings({ state, setState }) {
         <Toggle on={state.settings.voiceClips !== false} onChange={(v) => set({ voiceClips: v })} label="Usar voz grabada (ElevenLabs)"
           hint="Audios incluidos en la app: suenan naturales y funcionan sin conexión. Si la apagas se usa la voz del móvil." />
         <div className="space-y-3 rounded-xl bg-bg p-3">
-          <p className="text-[11px] text-zinc-500">Voz, velocidad y tono se aplican solo a la voz del móvil.</p>
-          <label className="block text-xs uppercase text-zinc-400">Voz
+          <p className="text-xs text-zinc-400">Voz, velocidad y tono se aplican solo a la voz del móvil.</p>
+          <label className="block text-xs text-zinc-400">Voz
             <select value={state.settings.voiceName || ''} onChange={(e) => set({ voiceName: e.target.value })}
               className="mt-1 h-12 w-full rounded-xl border border-line bg-card px-3 text-base normal-case text-white">
               <option value="">Automática</option>
               {listVoices().map((v) => <option key={v.name + v.lang} value={v.name}>{v.name} ({v.lang}){v.localService ? '' : ' · en línea'}</option>)}
             </select>
           </label>
-          <label className="block text-xs uppercase text-zinc-400">Velocidad: {(state.settings.voiceRate || 1).toFixed(2)}
+          <label className="block text-xs text-zinc-400">Velocidad: {(state.settings.voiceRate || 1).toFixed(2)}
             <input type="range" min="0.7" max="1.4" step="0.05" value={state.settings.voiceRate || 1} onChange={(e) => set({ voiceRate: Number(e.target.value) })} className="mt-1 w-full accent-green-500" />
           </label>
-          <label className="block text-xs uppercase text-zinc-400">Tono: {(state.settings.voicePitch || 1).toFixed(2)}
+          <label className="block text-xs text-zinc-400">Tono: {(state.settings.voicePitch || 1).toFixed(2)}
             <input type="range" min="0.6" max="1.5" step="0.05" value={state.settings.voicePitch || 1} onChange={(e) => set({ voicePitch: Number(e.target.value) })} className="mt-1 w-full accent-green-500" />
           </label>
           <button onClick={async () => { setVoiceMsg('Probando…'); const r = await testVoice(); setVoiceMsg((r.ok ? '✅ ' : '⚠️ ') + r.msg) }}
@@ -136,14 +136,14 @@ export default function Settings({ state, setState }) {
         </div>
         <div className="flex items-center gap-3 rounded-xl bg-bg p-3">
           <div className="min-w-0 flex-1"><div className="text-sm font-bold">Protección de datos</div>
-            <div className="text-xs text-zinc-500">{persisted ? 'Almacenamiento persistente activo.' : 'El navegador podría borrar los datos si le falta espacio.'}</div></div>
+            <div className="text-xs text-zinc-400">{persisted ? 'Almacenamiento persistente activo.' : 'El navegador podría borrar los datos si le falta espacio.'}</div></div>
           {!persisted && persisted !== null && <button onClick={askPersist} className="h-10 shrink-0 rounded-lg bg-neon px-3 text-sm font-black text-black">Proteger</button>}
         </div>
       </section>
 
       <section className="space-y-3 rounded-2xl border border-line bg-card p-4">
         <h2 className="font-bold">Respaldo de datos</h2>
-        <p className="text-xs text-zinc-500">Último respaldo: {state.settings.lastBackup ? fmtDate(state.settings.lastBackup) : 'nunca'}</p>
+        <p className="text-xs text-zinc-400">Último respaldo: {state.settings.lastBackup ? fmtDate(state.settings.lastBackup) : 'nunca'}</p>
         <p className="text-sm text-zinc-400">{state.sessions.length} sesiones guardadas en este dispositivo. Exporta un respaldo con frecuencia para no perder tu historial.</p>
         <button onClick={exportData} className={`${btn} bg-neon text-black`}><Download /> Exportar respaldo (JSON)</button>
         <button onClick={copyData} className={`${btn} bg-card2`}><ClipboardCopy /> Copiar respaldo</button>
